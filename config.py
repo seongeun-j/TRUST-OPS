@@ -28,6 +28,7 @@ class Config:
 
     # Database
     LIVE_DB_PATH = INSTANCE_DIR / "live.db"
+    LAB_DIR = INSTANCE_DIR / "labs"
 
     # External API
     CISA_KEV_URL = (

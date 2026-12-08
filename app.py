@@ -1,6 +1,6 @@
 from flask import Flask, jsonify
 from config import Config
-
+from database.health import check_database_ready
 
 def create_app():
 
@@ -21,6 +21,21 @@ def create_app():
             "status": "UP"
         }), 200
 
+    @app.get("/health/ready")
+    def health_ready():
+
+        if check_database_ready():
+
+            return jsonify({
+                "status": "READY",
+                "database": "UP"
+            }), 200
+
+        return jsonify({
+            "status": "NOT_READY",
+            "database": "DOWN"
+        }), 503
+    
     return app
 
 
