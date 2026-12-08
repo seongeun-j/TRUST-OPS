@@ -31,10 +31,15 @@ class Config:
     LAB_DIR = INSTANCE_DIR / "labs"
 
     # External API
+    SIGNAL_ID = "cisa-kev"
+    SOURCE_NAME = "CISA KEV"
     CISA_KEV_URL = (
         "https://www.cisa.gov/sites/default/files/feeds/"
         "known_exploited_vulnerabilities.json"
     )
-
+    # API 요청 설정 (신규 추가)
+    API_CONNECT_TIMEOUT = 3.0
+    API_READ_TIMEOUT = 10.0
+    
     # Timezone
     RECORD_TIMEZONE = "Asia/Seoul"
