@@ -33,6 +33,7 @@ class Config:
     # External API
     SIGNAL_ID = "cisa-kev"
     SOURCE_NAME = "CISA KEV"
+    SOURCE_UNIT = "건"
     CISA_KEV_URL = (
         "https://www.cisa.gov/sites/default/files/feeds/"
         "known_exploited_vulnerabilities.json"
