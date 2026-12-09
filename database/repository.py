@@ -452,3 +452,44 @@ def get_incident_request_logs(conn, incident_id):
     ).fetchall()
 
     return [dict(row) for row in rows]
+
+# 장애 대응 이력 저장
+def insert_response_action(conn, action):
+
+    cursor = conn.execute(
+        """
+        INSERT INTO response_actions (
+            incident_id,
+            action_type,
+            action_result,
+            executed_at,
+            description
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            action["incident_id"],
+            action["action_type"],
+            action["action_result"],
+            action["executed_at"],
+            action["description"],
+        ),
+    )
+
+    return cursor.lastrowid
+
+
+# 장애별 대응 이력 조회
+def get_response_actions(conn, incident_id):
+
+    rows = conn.execute(
+        """
+        SELECT *
+        FROM response_actions
+        WHERE incident_id = ?
+        ORDER BY executed_at ASC, action_id ASC
+        """,
+        (incident_id,),
+    ).fetchall()
+
+    return [dict(row) for row in rows]

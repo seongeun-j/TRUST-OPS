@@ -16,7 +16,7 @@ from database.repository import (
 
 from services.operations_service import apply_processing_result
 from services.request_log_service import record_request
-
+from database.repository import get_response_actions
 
 SIGNAL_ID = "test-signal"
 
@@ -94,13 +94,33 @@ def test_operations_lifecycle(db_path):
         db_path,
         attempt_no=2,
     )
-
+    
     assert recovered["recovery"]["recovered_count"] == 1
     assert recovered["system_status"]["trust_status"] == "RECOVERED"
     assert recovered["system_status"]["freshness"] == "fresh"
     assert recovered["system_status"]["error_code"] == "none"
 
     with transaction(db_path) as conn:
+        logs = get_request_logs(conn, SIGNAL_ID)
+        incidents = get_incidents(conn, SIGNAL_ID)
+
+        assert logs[0]["attempt_no"] == 2
+        
+        actions = get_response_actions(
+            conn,
+            incidents[0]["incident_id"],
+        )
+
+        assert {
+            action["action_type"]
+            for action in actions
+        } == {"DETECT", "RETRY", "RECOVER"}
+
+        assert any(
+            action["action_type"] == "RECOVER"
+            and action["action_result"] == "SUCCESS"
+            for action in actions
+        )
 
         assert count_readings(conn, SIGNAL_ID) == 2
 
@@ -121,12 +141,22 @@ def snapshot(db_path):
 
     with transaction(db_path) as conn:
 
+
+
         return {
             "reading": get_latest_reading(conn, SIGNAL_ID),
             "count": count_readings(conn, SIGNAL_ID),
             "status": get_system_status(conn, SIGNAL_ID),
             "incidents": get_incidents(conn, SIGNAL_ID),
             "logs": get_request_logs(conn, SIGNAL_ID),
+                        "actions": [
+                action
+                for incident in get_incidents(conn, SIGNAL_ID)
+                for action in get_response_actions(
+                    conn,
+                    incident["incident_id"],
+                )
+            ],
         }
 
 

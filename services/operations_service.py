@@ -12,7 +12,8 @@ from services.incident_service import (
 
 from services.status_service import update_system_status
 from services.request_log_service import record_request
-
+from services.response_policy import get_response_policy
+from services.response_service import record_response_action
 
 def apply_processing_result(
     processed,
@@ -82,6 +83,17 @@ def apply_processing_result(
             if recovered:
                 incident_id = recovered[0]["incident_id"]
 
+                for recovered_incident in recovered:
+
+                    record_response_action(
+                        conn=conn,
+                        incident_id=recovered_incident["incident_id"],
+                        action_type="RECOVER",
+                        action_result="SUCCESS",
+                        executed_at=recovered_incident["recovered_at"],
+                        description="정상 데이터 저장 및 장애 복구 완료",
+                    )
+
         # ==================================
         # 5. 장애 처리
         # ==================================
@@ -99,6 +111,26 @@ def apply_processing_result(
 
             if incident is not None:
                 incident_id = incident["incident_id"]
+
+                policy = get_response_policy(error_code)
+
+                record_response_action(
+                    conn=conn,
+                    incident_id=incident_id,
+                    action_type="DETECT",
+                    action_result="SUCCESS",
+                    executed_at=completed_at,
+                    description="장애 감지",
+                )
+
+                record_response_action(
+                    conn=conn,
+                    incident_id=incident_id,
+                    action_type=policy["action"],
+                    action_result="PENDING",
+                    executed_at=completed_at,
+                    description=policy["message"],
+                )
 
         # ==================================
         # 6. 시스템 상태 갱신
