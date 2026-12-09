@@ -34,3 +34,12 @@ def initialize_lab_database(lab_id):
     )
 
     return db_path
+
+def reset_lab_database(lab_id):
+
+    db_path = get_lab_db_path(lab_id)
+
+    if db_path.exists():
+        db_path.unlink()
+
+    return initialize_lab_database(lab_id)
