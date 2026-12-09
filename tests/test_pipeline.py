@@ -32,6 +32,39 @@ def make_reading(
         "record_date": record_date,
     }
 
+def make_collection(
+    error_code="none",
+    completed_at="2026-12-09T00:00:00+00:00",
+):
+    """
+    테스트 전용 API 요청 메타데이터 생성
+    """
+
+    http_status_map = {
+        "none": 200,
+        "timeout": None,
+        "auth": 401,
+        "rate_limit": 429,
+        "offline": None,
+        "schema_error": 200,
+    }
+
+    from datetime import datetime, timedelta
+
+    completed = datetime.fromisoformat(
+        completed_at
+    )
+
+    requested = completed - timedelta(
+        milliseconds=150
+    )
+
+    return {
+        "requested_at": requested.isoformat(),
+        "completed_at": completed.isoformat(),
+        "http_status": http_status_map[error_code],
+        "response_ms": 150.0,
+    }
 
 def test_same_date_upsert(tmp_path):
 
@@ -186,7 +219,9 @@ def test_preserve_last_good_reading(
         },
         "error_code": error_code,
         "error_detail": "Synthetic failure test",
-        "collection": {},
+        "collection": make_collection(
+            error_code=error_code,
+        ),
     }
 
     # 4. 장애 상황 재현
@@ -195,7 +230,7 @@ def test_preserve_last_good_reading(
         return_value=failed_result,
     ):
         with patch(
-            "services.pipeline.save_validated_reading"
+            "services.operations_service.save_reading_in_transaction"
         ) as mock_save:
 
             result = run_live_pipeline(
@@ -247,7 +282,10 @@ def make_successful_result(reading):
         },
         "error_code": "none",
         "error_detail": None,
-        "collection": {},
+        "collection": make_collection(
+            error_code="none",
+            completed_at=reading["fetched_at"],
+        ),
     }
 
 
@@ -274,7 +312,7 @@ def test_database_error_handling(tmp_path, error):
         return_value=processed,
     ):
         with patch(
-            "services.pipeline.save_validated_reading",
+            "services.operations_service.save_reading_in_transaction",
             side_effect=error,
         ):
             result = run_live_pipeline(db_path)
@@ -449,3 +487,10 @@ def test_full_pipeline_success(tmp_path):
 
     finally:
         conn.close()
+        
+@pytest.fixture(autouse=True)
+def isolate_operational_logger():
+    with patch(
+        "services.pipeline.record_database_failure"
+    ) as mock_logger:
+        yield mock_logger

@@ -31,13 +31,15 @@ def get_connection(db_path=None):
 
 # 02. 트랜잭션 관리
 @contextmanager
-def transaction(db_path=None):
+def transaction(db_path=None, *, immediate=False):
 
     conn = get_connection(db_path)
 
     try:
 
-        conn.execute("BEGIN")
+        conn.execute(
+            "BEGIN IMMEDIATE" if immediate else "BEGIN"
+        )
 
         yield conn
 
