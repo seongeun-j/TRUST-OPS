@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Center{% endblock %}
+{% block breadcrumb %}Incident Center{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+        <h1>Incident Center</h1>
+        <p class="page-description">
+            데이터 수집 장애 및 대응·복구 이력을 관리합니다.
+        </p>
+    </div>
+
+    <button id="refresh-incidents"
+            class="button button-primary"
+            type="button">
+        Refresh
+    </button>
+
+</section>
+
+<section class="card-grid">
+
+    <article class="card">
+        <div class="card-title">Total Incidents</div>
+        <div id="total-incidents" class="card-value">--</div>
+        <div class="card-description">전체 장애 기록</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Open Incidents</div>
+        <div id="open-incidents" class="card-value text-danger">--</div>
+        <div class="card-description">미해결 장애</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Resolved Incidents</div>
+        <div id="resolved-incidents" class="card-value text-success">--</div>
+        <div class="card-description">복구 완료 장애</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Failed Requests</div>
+        <div id="failed-requests" class="card-value">--</div>
+        <div class="card-description">최근 100건 중 실패 요청</div>
+    </article>
+
+</section>
+
+<section class="card section-gap">
+
+    <div class="panel-heading">
+        <h2 class="panel-title">Incident History</h2>
+        <span id="incident-count" class="badge text-muted">--</span>
+    </div>
+
+    <p class="card-description">
+        실제 LIVE 환경에서 감지된 장애 기록입니다.
+    </p>
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Error Code</th>
+                    <th>Failure Layer</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Detected At</th>
+                    <th>Recovered At</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+
+            <tbody id="incident-table-body">
+                <tr>
+                    <td colspan="8">데이터 조회 중</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel-grid">
+
+    <article class="card">
+
+        <h2 class="panel-title">Incident Detail</h2>
+
+        <div id="incident-detail" class="empty-state">
+            장애 기록을 선택하면 상세 정보가 표시됩니다.
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h2 class="panel-title">Response History</h2>
+
+        <div id="response-history" class="empty-state">
+            장애 대응 및 복구 기록이 표시됩니다.
+        </div>
+
+    </article>
+
+</section>
+
+<section class="card">
+
+    <div class="panel-heading">
+
+        <div>
+            <h2 class="panel-title">Simulation Environment</h2>
+            <p class="card-description">
+                실제 운영 데이터에 영향을 주지 않고 장애 상황을 재현할 수 있습니다.
+            </p>
+        </div>
+
+        <a href="/simulation" class="button">
+            Open Simulation LAB
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/incidents.js') }}"></script>
+{% endblock %}

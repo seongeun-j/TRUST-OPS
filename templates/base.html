@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Overview{% endblock %} | TRUST OPS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+        try {
+            document.documentElement.dataset.theme =
+                localStorage.getItem("trust-theme") || "dark";
+        } catch (error) {}
+    </script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">T</div>
+
+            <div>
+                <div class="brand-name">TRUST OPS</div>
+                <div class="brand-description">SECURITY OPERATIONS</div>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <a href="/"
+               class="nav-item {{ 'active' if active_page == 'overview' else '' }}">
+                <span class="nav-icon">▦</span>
+                Overview
+            </a>
+
+            <a href="/incidents"
+               class="nav-item {{ 'active' if active_page == 'incidents' else '' }}">
+                <span class="nav-icon">◇</span>
+                Incident Center
+            </a>
+
+            <a href="/records"
+               class="nav-item {{ 'active' if active_page == 'records' else '' }}">
+                <span class="nav-icon">▤</span>
+                Data History
+            </a>
+
+            <a href="/simulation"
+               class="nav-item {{ 'active' if active_page == 'simulation' else '' }}">
+                <span class="nav-icon">⌘</span>
+                Simulation LAB
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="environment">
+                <span class="status-dot"></span>
+                Operations Workspace
+            </div>
+
+            <div class="version">TRUST OPS · v1.0</div>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Workspace /
+                {% block breadcrumb %}Overview{% endblock %}
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="system-clock" class="system-clock">--:--:--</span>
+
+                <button id="theme-toggle"
+                        class="button"
+                        type="button">
+                    Light Mode
+                </button>
+
+            </div>
+
+        </header>
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer class="footer">
+            TRUST OPS · Security Data Reliability & Infrastructure Monitoring
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

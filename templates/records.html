@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Data History{% endblock %}
+{% block breadcrumb %}Data History{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+        <h1>Data History</h1>
+        <p class="page-description">
+            날짜별 보안 데이터 저장 기록 및 변화량을 확인합니다.
+        </p>
+    </div>
+
+    <button id="refresh-records"
+            class="button button-primary"
+            type="button">
+        Refresh
+    </button>
+
+</section>
+
+<section class="card-grid">
+
+    <article class="card">
+        <div class="card-title">Total Records</div>
+        <div id="total-records" class="card-value">--</div>
+        <div class="card-description">날짜별 저장 기록 수</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Latest Value</div>
+        <div id="latest-value" class="card-value">--</div>
+        <div class="card-description">최근 저장값</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Previous Value</div>
+        <div id="previous-value" class="card-value">--</div>
+        <div class="card-description">이전 기록 날짜의 저장값</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Data Change</div>
+        <div id="record-delta" class="card-value">--</div>
+        <div id="delta-description" class="card-description">
+            이전 기록 대비 변화량
+        </div>
+    </article>
+
+</section>
+
+<section class="card section-gap">
+
+    <div class="panel-heading">
+        <h2 class="panel-title">Stored Records</h2>
+        <span id="record-count" class="badge text-muted">--</span>
+    </div>
+
+    <p class="card-description">
+        Asia/Seoul 기준 날짜별로 하나의 기록을 저장합니다.
+    </p>
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Record Date</th>
+                    <th>Value</th>
+                    <th>Unit</th>
+                    <th>Source</th>
+                    <th>Fetched At (KST)</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+
+            <tbody id="record-table-body">
+                <tr>
+                    <td colspan="7">데이터 조회 중</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel-grid">
+
+    <article class="card">
+
+        <h2 class="panel-title">Record Detail</h2>
+
+        <div id="record-detail" class="empty-state">
+            저장 기록을 선택해 주세요.
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h2 class="panel-title">Normalized Data</h2>
+
+        <pre id="record-json" class="json-view">기록 선택 시 JSON 데이터가 표시됩니다.</pre>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/records.js') }}"></script>
+{% endblock %}

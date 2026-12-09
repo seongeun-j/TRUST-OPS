@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Simulation LAB{% endblock %}
+{% block breadcrumb %}Simulation LAB{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+        <h1>Simulation LAB</h1>
+        <p class="page-description">
+            합성 데이터를 활용하여 장애 대응 및 데이터 복구 기능을 검증합니다.
+        </p>
+    </div>
+
+    <span class="badge text-warning">LAB ENVIRONMENT</span>
+
+</section>
+
+<section class="lab-notice section-gap">
+
+    <strong>Isolated Simulation Environment</strong>
+
+    <p>
+        본 실습 환경은 실제 LIVE 데이터와 분리되어 있습니다.
+        모든 장애 시나리오는 합성 fixture를 사용하며,
+        실제 외부 API에 장애를 발생시키지 않습니다.
+    </p>
+
+</section>
+
+<section class="card-grid">
+
+    <article class="card">
+        <div class="card-title">Data Freshness</div>
+        <div id="lab-freshness" class="card-value">--</div>
+        <div class="card-description">데이터 최신 상태</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Trust Status</div>
+        <div id="lab-trust" class="card-value">--</div>
+        <div class="card-description">데이터 신뢰 상태</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Stored Value</div>
+        <div id="lab-value" class="card-value">--</div>
+        <div class="card-description">마지막 정상 저장값</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Record Count</div>
+        <div id="lab-count" class="card-value">--</div>
+        <div class="card-description">LAB 저장 기록 수</div>
+    </article>
+
+</section>
+
+<section class="panel-grid section-gap">
+
+    <article class="card">
+
+        <h2 class="panel-title">Scenario Control</h2>
+
+        <p class="card-description">
+            공식 테스트 시나리오를 선택하여 실행합니다.
+        </p>
+
+        <div class="scenario-group">
+
+            <h3>Normal Operation</h3>
+
+            <div class="scenario-grid">
+
+                <button class="scenario-button"
+                        data-fixture="normal-d1-a">
+                    <strong>Normal D1-A</strong>
+                    <span>첫 번째 정상 데이터</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="normal-d1-b">
+                    <strong>Normal D1-B</strong>
+                    <span>동일 날짜 데이터 갱신</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="normal-d2">
+                    <strong>Normal D2</strong>
+                    <span>다음 날짜 신규 저장</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="scenario-group">
+
+            <h3>Failure Simulation</h3>
+
+            <div class="scenario-grid">
+
+                <button class="scenario-button"
+                        data-fixture="timeout">
+                    <strong class="text-warning">Timeout</strong>
+                    <span>응답 시간 초과</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="auth-401">
+                    <strong class="text-danger">Auth 401</strong>
+                    <span>인증 및 접근 오류</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="rate-429">
+                    <strong class="text-warning">Rate 429</strong>
+                    <span>API 요청 제한</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="offline">
+                    <strong class="text-danger">Offline</strong>
+                    <span>외부 서비스 연결 실패</span>
+                </button>
+
+                <button class="scenario-button"
+                        data-fixture="schema-break">
+                    <strong class="text-danger">Schema Break</strong>
+                    <span>데이터 형식 오류</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="scenario-group">
+
+            <h3>Recovery</h3>
+
+            <div class="scenario-grid">
+
+                <button class="scenario-button"
+                        data-fixture="recover-d2">
+                    <strong class="text-success">Recover D2</strong>
+                    <span>정상 데이터 복구 시나리오</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="lab-actions">
+
+            <button id="retry-lab"
+                    class="button button-primary"
+                    type="button">
+                Retry
+            </button>
+
+            <button id="reset-lab"
+                    class="button"
+                    type="button">
+                Reset LAB
+            </button>
+
+        </div>
+
+        <p id="lab-message" class="card-description">
+            Reset LAB을 실행하여 새로운 테스트를 시작하세요.
+        </p>
+
+    </article>
+
+    <article class="card">
+
+        <h2 class="panel-title">Execution Result</h2>
+
+        <div class="detail-list">
+
+            <div class="detail-row">
+                <span class="text-muted">Scenario</span>
+                <span id="lab-scenario">--</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="text-muted">Error Code</span>
+                <span id="lab-error">--</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="text-muted">Record Date</span>
+                <span id="lab-date">--</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="text-muted">Data Change</span>
+                <span id="lab-delta">--</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="text-muted">Collection Result</span>
+                <span id="lab-result">--</span>
+            </div>
+
+        </div>
+
+        <div class="scenario-group">
+
+            <h3>Latest Stored Data</h3>
+
+            <pre id="lab-json"
+                 class="json-view">실행 결과가 여기에 표시됩니다.</pre>
+
+        </div>
+
+    </article>
+
+</section>
+
+<section class="card section-gap">
+
+    <div class="panel-heading">
+        <h2 class="panel-title">Execution History</h2>
+        <span id="lab-event-count"
+              class="badge text-muted">0 Events</span>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Time (KST)</th>
+                    <th>Scenario</th>
+                    <th>Freshness</th>
+                    <th>Error Code</th>
+                    <th>Stored Value</th>
+                    <th>Records</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+
+            <tbody id="lab-event-body">
+                <tr>
+                    <td colspan="7" class="text-muted">
+                        실행된 시나리오가 없습니다.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+{% endblock %}

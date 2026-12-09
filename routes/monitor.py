@@ -8,6 +8,8 @@ from database.repository import (
     get_incidents,
     get_request_logs,
     get_response_actions,
+    get_incident_by_id,
+    get_incident_request_logs
 )
 
 
@@ -121,3 +123,28 @@ def get_events():
         "count": len(logs),
         "events": logs,
     })
+# 장애 상세 및 대응 이력 조회
+@monitor_bp.get("/incidents/<int:incident_id>")
+def get_incident_detail(incident_id):
+
+    with closing(get_connection()) as conn:
+
+        incident = get_incident_by_id(conn, incident_id)
+
+        if incident is None or incident["signal_id"] != Config.SIGNAL_ID:
+            return jsonify({
+                "success": False,
+                "message": "존재하지 않는 장애 기록입니다.",
+            }), 404
+
+        actions = get_response_actions(conn, incident_id)
+
+        request_logs = get_incident_request_logs(conn, incident_id)
+
+    return jsonify({
+        "success": True,
+        "incident": incident,
+        "response_actions": actions,
+        "request_logs": request_logs,
+    })
+from config import Config

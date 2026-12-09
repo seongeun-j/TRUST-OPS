@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+        <h1>Operations Overview</h1>
+        <p class="page-description">
+            공개 보안 위협 데이터의 신뢰성 및 운영 상태를 모니터링합니다.
+        </p>
+    </div>
+
+    <button id="refresh-data"
+            class="button button-primary"
+            type="button">
+        Refresh Data
+    </button>
+
+</section>
+
+<section class="card-grid">
+
+    <article class="card">
+        <div class="card-title">Known Exploited Vulnerabilities</div>
+        <div id="kev-count" class="card-value">--</div>
+        <div class="card-description">CISA KEV · 등록 취약점</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Data Trust Status</div>
+        <div id="trust-status" class="card-value">--</div>
+        <div id="freshness-status" class="card-description">
+            데이터 신뢰 상태
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Request Success Rate</div>
+        <div id="success-rate" class="card-value">--</div>
+        <div class="card-description">최근 100건 기준</div>
+    </article>
+
+    <article class="card">
+        <div class="card-title">Average Response Time</div>
+        <div id="response-time" class="card-value">--</div>
+        <div class="card-description">평균 API 응답 시간</div>
+    </article>
+
+</section>
+
+<p id="refresh-message"
+   class="page-description"
+   role="status"
+   style="margin-bottom: 20px;"></p>
+
+<section class="panel-grid">
+
+    <article class="card">
+
+        <div class="panel-heading">
+            <h2 class="panel-title">Security Data Trend</h2>
+            <span id="data-delta" class="badge text-muted">--</span>
+        </div>
+
+        <p id="trend-description" class="card-description">
+            날짜별 실제 저장 데이터
+        </p>
+
+        <div id="trend-chart" class="trend-chart">
+            <div class="empty-state">데이터 조회 중</div>
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h2 class="panel-title">System Health</h2>
+
+        <div class="health-list">
+
+            <div class="health-row">
+                <div>
+                    <div class="health-name">Application Server</div>
+                    <div class="card-description">Flask 애플리케이션</div>
+                </div>
+                <span id="health-app" class="badge text-muted">--</span>
+            </div>
+
+            <div class="health-row">
+                <div>
+                    <div class="health-name">Database</div>
+                    <div class="card-description">SQLite 데이터베이스</div>
+                </div>
+                <span id="health-db" class="badge text-muted">--</span>
+            </div>
+
+            <div class="health-row">
+                <div>
+                    <div class="health-name">External API</div>
+                    <div class="card-description">최근 CISA KEV 수집 결과</div>
+                </div>
+                <span id="health-api" class="badge text-muted">--</span>
+            </div>
+
+            <div class="health-row">
+                <div>
+                    <div class="health-name">Open Incidents</div>
+                    <div class="card-description">미해결 장애</div>
+                </div>
+                <span id="health-incidents" class="badge text-muted">--</span>
+            </div>
+
+        </div>
+
+        <p id="health-checked-at" class="card-description health-time">
+            상태 확인 중
+        </p>
+
+    </article>
+
+</section>
+
+<section class="card section-gap">
+
+    <h2 class="panel-title">Data Source Information</h2>
+
+    <div class="source-grid">
+
+        <div class="source-item">
+            <span class="source-label">Source Name</span>
+            <span id="source-name">--</span>
+        </div>
+
+        <div class="source-item">
+            <span class="source-label">Source URL</span>
+            <a id="source-url"
+               class="source-link"
+               target="_blank"
+               rel="noopener noreferrer">--</a>
+        </div>
+
+        <div class="source-item">
+            <span class="source-label">Source Updated At</span>
+            <span id="source-time">--</span>
+        </div>
+
+        <div class="source-item">
+            <span class="source-label">Fetched At</span>
+            <span id="fetched-at">--</span>
+        </div>
+
+        <div class="source-item">
+            <span class="source-label">Record Date</span>
+            <span id="record-date">--</span>
+        </div>
+
+        <div class="source-item">
+            <span class="source-label">Record Timezone</span>
+            <span id="record-timezone">--</span>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="card">
+
+    <div class="panel-heading">
+
+        <h2 class="panel-title">Recent Operational Events</h2>
+
+        <span id="event-count" class="badge text-muted">0 Events</span>
+
+    </div>
+
+    <p class="card-description">
+        최근 데이터 수집 및 처리 기록
+    </p>
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+        <thead>
+            <tr>
+                <th>Timestamp (KST)</th>
+                <th>Signal</th>
+                <th>Result</th>
+                <th>HTTP Status</th>
+                <th>Response Time</th>
+                <th>Error Code</th>
+            </tr>
+        </thead>
+
+        <tbody id="event-table-body">
+            <tr>
+                <td colspan="6">데이터 조회 중</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/overview.js') }}"></script>
+{% endblock %}
+
