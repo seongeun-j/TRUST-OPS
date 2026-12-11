@@ -6,213 +6,263 @@
 {% block content %}
 
 <section class="page-header">
-
     <div>
         <h1>Simulation LAB</h1>
         <p class="page-description">
             합성 데이터를 활용하여 장애 대응 및 데이터 복구 기능을 검증합니다.
         </p>
     </div>
-
-    <span class="badge text-warning">LAB ENVIRONMENT</span>
-
+    <span class="lab-tag">ISOLATED LAB</span>
 </section>
 
-<section class="lab-notice section-gap">
-
-    <strong>Isolated Simulation Environment</strong>
-
-    <p>
-        본 실습 환경은 실제 LIVE 데이터와 분리되어 있습니다.
-        모든 장애 시나리오는 합성 fixture를 사용하며,
-        실제 외부 API에 장애를 발생시키지 않습니다.
-    </p>
-
+<section class="lab-banner section-gap">
+    <div class="lab-banner-icon">◇</div>
+    <div>
+        <span class="lab-tag">SAFE SIMULATION</span>
+        <h2>Isolated Simulation Environment</h2>
+        <p>
+            실제 LIVE 데이터와 분리된 실험 환경입니다.
+            모든 장애 시나리오는 합성 fixture를 사용합니다.
+        </p>
+        <span class="text-success lab-isolation">
+            ● LIVE 데이터에 영향을 주지 않습니다.
+        </span>
+    </div>
 </section>
 
 <section class="card-grid">
 
-    <article class="card">
-        <div class="card-title">Data Freshness</div>
-        <div id="lab-freshness" class="card-value">--</div>
-        <div class="card-description">데이터 최신 상태</div>
-    </article>
+    {% set metrics = [
+        ("DATA FRESHNESS", "Data Freshness", "lab-freshness", "데이터 최신 상태", "clock"),
+        ("DATA INTEGRITY", "Trust Status", "lab-trust", "데이터 신뢰 상태", "shield"),
+        ("DATA PRESERVATION", "Stored Value", "lab-value", "마지막 정상 저장값", "database"),
+        ("LAB STORAGE", "Record Count", "lab-count", "LAB 저장 기록 수", "records")
+    ] %}
 
-    <article class="card">
-        <div class="card-title">Trust Status</div>
-        <div id="lab-trust" class="card-value">--</div>
-        <div class="card-description">데이터 신뢰 상태</div>
-    </article>
+    {% for label, title, id, description, icon in metrics %}
+    <article class="card kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">{{ label }}</span>
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
 
-    <article class="card">
-        <div class="card-title">Stored Value</div>
-        <div id="lab-value" class="card-value">--</div>
-        <div class="card-description">마지막 정상 저장값</div>
-    </article>
+                    {% if icon == "clock" %}
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
 
-    <article class="card">
-        <div class="card-title">Record Count</div>
-        <div id="lab-count" class="card-value">--</div>
-        <div class="card-description">LAB 저장 기록 수</div>
+                    {% elif icon == "shield" %}
+                    <path d="M12 3l8 4v5c0 5-8 9-8 9s-8-4-8-9V7z"/>
+                    <path d="m8 12 3 3 5-6"/>
+
+                    {% elif icon == "database" %}
+                    <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                    <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+
+                    {% else %}
+                    <rect x="5" y="3" width="14" height="18" rx="3"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                    {% endif %}
+
+                </svg>
+            </div>
+        </div>
+
+        <div class="card-title">{{ title }}</div>
+        <div id="{{ id }}" class="card-value">--</div>
+        <div class="card-description">{{ description }}</div>
     </article>
+    {% endfor %}
 
 </section>
 
-<section class="panel-grid section-gap">
+<section class="lab-main-grid section-gap">
 
-    <article class="card">
+    <article class="card lab-control">
 
-        <h2 class="panel-title">Scenario Control</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Scenario Control</h2>
+            <span class="lab-tag">9 FIXTURES</span>
+        </div>
 
         <p class="card-description">
             공식 테스트 시나리오를 선택하여 실행합니다.
         </p>
 
-        <div class="scenario-group">
+        <div class="lab-guide">
+            <strong>Recommended Test Flow</strong>
+            <div class="lab-flow">
+                <span>Reset</span><b>→</b>
+                <span>D1-A</span><b>→</b>
+                <span>D1-B</span><b>→</b>
+                <span>Timeout</span><b>→</b>
+                <span>Retry</span>
+            </div>
+        </div>
 
-            <h3>Normal Operation</h3>
+        {% set groups = [
+            ("01", "Normal Operation", "정상 수집 및 날짜별 저장", "normal", [
+                ("normal-d1-a", "Normal D1-A", "첫 번째 정상 데이터", "01"),
+                ("normal-d1-b", "Normal D1-B", "동일 날짜 데이터 갱신", "02"),
+                ("normal-d2", "Normal D2", "다음 날짜 신규 저장", "03")
+            ]),
+            ("02", "Failure Simulation", "합성 장애 및 기존 데이터 보존", "failure", [
+                ("timeout", "Timeout", "응답 시간 초과", "TIME"),
+                ("auth-401", "Auth 401", "인증 및 접근 오류", "401"),
+                ("rate-429", "Rate 429", "API 요청 제한", "429"),
+                ("offline", "Offline", "외부 서비스 연결 실패", "NET"),
+                ("schema-break", "Schema Break", "데이터 형식 오류", "DATA")
+            ]),
+            ("03", "Recovery", "정상 데이터 복구", "recovery", [
+                ("recover-d2", "Recover D2", "정상 데이터 복구 시나리오", "OK")
+            ])
+        ] %}
 
-            <div class="scenario-grid">
+        {% for number, title, description, type, scenarios in groups %}
 
-                <button class="scenario-button"
-                        data-fixture="normal-d1-a">
-                    <strong>Normal D1-A</strong>
-                    <span>첫 번째 정상 데이터</span>
+        <div class="lab-scenario-group lab-group-{{ type }}">
+
+            <div class="lab-group-heading">
+                <span class="lab-group-number">{{ number }}</span>
+                <div>
+                    <h3>{{ title }}</h3>
+                    <p>{{ description }}</p>
+                </div>
+            </div>
+
+            <div class="lab-scenario-grid">
+
+                {% for fixture, name, desc, code in scenarios %}
+
+                <button type="button"
+                        class="scenario-button lab-scenario"
+                        data-fixture="{{ fixture }}">
+
+                    <span class="lab-scenario-code">{{ code }}</span>
+
+                    <span class="lab-scenario-content">
+                        <strong>{{ name }}</strong>
+                        <span>{{ desc }}</span>
+                    </span>
+
+                    <span class="lab-scenario-arrow">›</span>
+
                 </button>
 
-                <button class="scenario-button"
-                        data-fixture="normal-d1-b">
-                    <strong>Normal D1-B</strong>
-                    <span>동일 날짜 데이터 갱신</span>
-                </button>
-
-                <button class="scenario-button"
-                        data-fixture="normal-d2">
-                    <strong>Normal D2</strong>
-                    <span>다음 날짜 신규 저장</span>
-                </button>
+                {% endfor %}
 
             </div>
 
         </div>
 
-        <div class="scenario-group">
-
-            <h3>Failure Simulation</h3>
-
-            <div class="scenario-grid">
-
-                <button class="scenario-button"
-                        data-fixture="timeout">
-                    <strong class="text-warning">Timeout</strong>
-                    <span>응답 시간 초과</span>
-                </button>
-
-                <button class="scenario-button"
-                        data-fixture="auth-401">
-                    <strong class="text-danger">Auth 401</strong>
-                    <span>인증 및 접근 오류</span>
-                </button>
-
-                <button class="scenario-button"
-                        data-fixture="rate-429">
-                    <strong class="text-warning">Rate 429</strong>
-                    <span>API 요청 제한</span>
-                </button>
-
-                <button class="scenario-button"
-                        data-fixture="offline">
-                    <strong class="text-danger">Offline</strong>
-                    <span>외부 서비스 연결 실패</span>
-                </button>
-
-                <button class="scenario-button"
-                        data-fixture="schema-break">
-                    <strong class="text-danger">Schema Break</strong>
-                    <span>데이터 형식 오류</span>
-                </button>
-
-            </div>
-
-        </div>
-
-        <div class="scenario-group">
-
-            <h3>Recovery</h3>
-
-            <div class="scenario-grid">
-
-                <button class="scenario-button"
-                        data-fixture="recover-d2">
-                    <strong class="text-success">Recover D2</strong>
-                    <span>정상 데이터 복구 시나리오</span>
-                </button>
-
-            </div>
-
-        </div>
+        {% endfor %}
 
         <div class="lab-actions">
-
             <button id="retry-lab"
                     class="button button-primary"
                     type="button">
-                Retry
+                ↻ Retry
             </button>
 
             <button id="reset-lab"
-                    class="button"
+                    class="button lab-reset"
                     type="button">
                 Reset LAB
             </button>
-
         </div>
 
-        <p id="lab-message" class="card-description">
+        <p id="lab-message"
+           class="card-description"
+           role="status"
+           aria-live="polite">
             Reset LAB을 실행하여 새로운 테스트를 시작하세요.
         </p>
 
     </article>
 
-    <article class="card">
+    <article class="card lab-result-panel">
 
-        <h2 class="panel-title">Execution Result</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Execution Result</h2>
+            <span class="lab-tag">RESULT</span>
+        </div>
 
-        <div class="detail-list">
+        <p class="card-description">
+            최근 실행 시나리오의 실제 처리 결과
+        </p>
 
-            <div class="detail-row">
-                <span class="text-muted">Scenario</span>
-                <span id="lab-scenario">--</span>
+        <div id="lab-result-summary"
+             class="lab-result-summary"
+             data-state="idle">
+
+            <div class="lab-result-symbol" id="lab-result-symbol">◇</div>
+            <strong id="lab-result-heading">Ready to simulate</strong>
+            <p id="lab-result-description">
+                시나리오를 실행하면 처리 결과가 표시됩니다.
+            </p>
+
+        </div>
+
+        <div class="lab-result-grid">
+
+            <div class="lab-detail-item">
+                <span>Scenario</span>
+                <strong id="lab-scenario">--</strong>
             </div>
 
-            <div class="detail-row">
-                <span class="text-muted">Error Code</span>
-                <span id="lab-error">--</span>
+            <div class="lab-detail-item">
+                <span>Error Code</span>
+                <strong id="lab-error">--</strong>
             </div>
 
-            <div class="detail-row">
-                <span class="text-muted">Record Date</span>
-                <span id="lab-date">--</span>
+            <div class="lab-detail-item">
+                <span>Record Date</span>
+                <strong id="lab-date">--</strong>
             </div>
 
-            <div class="detail-row">
-                <span class="text-muted">Data Change</span>
-                <span id="lab-delta">--</span>
+            <div class="lab-detail-item">
+                <span>Data Change</span>
+                <strong id="lab-delta">--</strong>
             </div>
 
-            <div class="detail-row">
-                <span class="text-muted">Collection Result</span>
-                <span id="lab-result">--</span>
+            <div class="lab-detail-item lab-detail-wide">
+                <span>Collection Result</span>
+                <strong id="lab-result">--</strong>
             </div>
 
         </div>
 
-        <div class="scenario-group">
+        <div class="lab-json-section">
 
             <h3>Latest Stored Data</h3>
 
-            <pre id="lab-json"
-                 class="json-view">실행 결과가 여기에 표시됩니다.</pre>
+            <div class="lab-json-shell">
+
+                <div class="lab-json-toolbar">
+                    <span>lab-reading.json</span>
+
+                    <div>
+                        <button id="lab-copy-json"
+                                class="button"
+                                type="button">
+                            Copy
+                        </button>
+
+                        <button id="lab-toggle-json"
+                                class="button"
+                                type="button"
+                                aria-expanded="true">
+                            Collapse
+                        </button>
+                    </div>
+                </div>
+
+                <pre id="lab-json"
+                     class="json-view">실행 결과가 여기에 표시됩니다.</pre>
+
+            </div>
 
         </div>
 
@@ -223,15 +273,40 @@
 <section class="card section-gap">
 
     <div class="panel-heading">
-        <h2 class="panel-title">Execution History</h2>
-        <span id="lab-event-count"
-              class="badge text-muted">0 Events</span>
+        <h2 class="panel-title">Simulation Trend</h2>
+        <span class="lab-tag">EXECUTION DATA</span>
     </div>
 
-    <div class="table-wrapper">
+    <p class="card-description">
+        현재 화면에서 실행한 시나리오별 실제 저장값 변화
+    </p>
 
+    <div class="lab-chart-legend">
+        <span><i class="lab-dot lab-dot-success"></i>정상 수집</span>
+        <span><i class="lab-dot lab-dot-failure"></i>수집 실패</span>
+    </div>
+
+    <div id="lab-trend" class="lab-trend">
+        <div class="lab-chart-empty">
+            시나리오를 실행하면 데이터 변화가 표시됩니다.
+        </div>
+    </div>
+
+</section>
+
+<section class="card section-gap">
+
+    <div class="panel-heading">
+        <h2 class="panel-title">Execution History</h2>
+        <span id="lab-event-count" class="lab-tag">0 Events</span>
+    </div>
+
+    <p class="card-description">
+        현재 화면에서 실행한 시나리오 및 데이터 처리 이력
+    </p>
+
+    <div class="table-wrapper lab-history-table">
         <table class="data-table">
-
             <thead>
                 <tr>
                     <th>Time (KST)</th>
@@ -251,9 +326,7 @@
                     </td>
                 </tr>
             </tbody>
-
         </table>
-
     </div>
 
 </section>
