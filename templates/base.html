@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}Overview{% endblock %} | TRUST OPS</title>
 
@@ -11,95 +13,125 @@
 
     <script>
         try {
+            const savedTheme = localStorage.getItem("trust-theme");
+
             document.documentElement.dataset.theme =
-                localStorage.getItem("trust-theme") || "dark";
+                savedTheme === "dark" ? "dark" : "light";
         } catch (error) {}
     </script>
 </head>
 
 <body>
 
-    <aside class="sidebar">
+    <header class="app-header">
 
-        <div class="brand">
-            <div class="brand-icon">T</div>
+        <div class="header-inner">
 
-            <div>
-                <div class="brand-name">TRUST OPS</div>
-                <div class="brand-description">SECURITY OPERATIONS</div>
+            <!-- BRAND -->
+            <a href="/" class="brand">
+
+                <div class="brand-icon">
+                    <svg width="25" height="25"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         aria-hidden="true">
+
+                        <path d="M12 2.5L20 6V11.5C20 16.2 16.8 19.7 12 22C7.2 19.7 4 16.2 4 11.5V6L12 2.5Z"
+                              stroke="currentColor"
+                              stroke-width="1.7"
+                              stroke-linejoin="round"/>
+
+                        <path d="M8.5 12L11 14.5L15.5 9.5"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="brand-text">
+                    <div class="brand-name">TRUST OPS</div>
+                    <div class="brand-description">
+                        SECURITY INTELLIGENCE
+                    </div>
+                </div>
+
+            </a>
+
+            <!-- NAVIGATION -->
+            <nav class="navigation" aria-label="Main navigation">
+
+                <a href="/"
+                   class="nav-item {{ 'active' if active_page == 'overview' else '' }}"
+                   {% if active_page == 'overview' %}aria-current="page"{% endif %}>
+                    Overview
+                </a>
+
+                <a href="/incidents"
+                   class="nav-item {{ 'active' if active_page == 'incidents' else '' }}"
+                   {% if active_page == 'incidents' %}aria-current="page"{% endif %}>
+                    Incidents
+                </a>
+
+                <a href="/records"
+                   class="nav-item {{ 'active' if active_page == 'records' else '' }}"
+                   {% if active_page == 'records' %}aria-current="page"{% endif %}>
+                    History
+                </a>
+
+                <a href="/simulation"
+                   class="nav-item {{ 'active' if active_page == 'simulation' else '' }}"
+                   {% if active_page == 'simulation' %}aria-current="page"{% endif %}>
+                    Simulation LAB
+                </a>
+
+            </nav>
+
+            <!-- HEADER ACTIONS -->
+            <div class="topbar-actions">
+
+                <div class="clock-container">
+                    <span class="clock-label">SEOUL</span>
+                    <span id="system-clock"
+                          class="system-clock">--:--:--</span>
+                </div>
+
+                <button id="theme-toggle"
+                        class="theme-button"
+                        type="button"
+                        aria-label="Change color theme">
+                    Dark Mode
+                </button>
+
             </div>
+
         </div>
 
-        <div class="nav-label">WORKSPACE</div>
+    </header>
 
-        <nav class="navigation">
-
-            <a href="/"
-               class="nav-item {{ 'active' if active_page == 'overview' else '' }}">
-                <span class="nav-icon">▦</span>
-                Overview
-            </a>
-
-            <a href="/incidents"
-               class="nav-item {{ 'active' if active_page == 'incidents' else '' }}">
-                <span class="nav-icon">◇</span>
-                Incident Center
-            </a>
-
-            <a href="/records"
-               class="nav-item {{ 'active' if active_page == 'records' else '' }}">
-                <span class="nav-icon">▤</span>
-                Data History
-            </a>
-
-            <a href="/simulation"
-               class="nav-item {{ 'active' if active_page == 'simulation' else '' }}">
-                <span class="nav-icon">⌘</span>
-                Simulation LAB
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="environment">
-                <span class="status-dot"></span>
-                Operations Workspace
-            </div>
-
-            <div class="version">TRUST OPS · v1.0</div>
-        </div>
-
-    </aside>
-
+    <!-- MAIN CONTENT -->
     <main class="main">
 
-        <header class="topbar">
+        <div class="content">
 
             <div class="breadcrumb">
                 Workspace /
                 {% block breadcrumb %}Overview{% endblock %}
             </div>
 
-            <div class="topbar-actions">
-
-                <span id="system-clock" class="system-clock">--:--:--</span>
-
-                <button id="theme-toggle"
-                        class="button"
-                        type="button">
-                    Light Mode
-                </button>
-
-            </div>
-
-        </header>
-
-        <div class="content">
             {% block content %}{% endblock %}
+
         </div>
 
         <footer class="footer">
-            TRUST OPS · Security Data Reliability & Infrastructure Monitoring
+
+            <span>
+                TRUST OPS · Security Data Reliability
+                &amp; Infrastructure Monitoring
+            </span>
+
+            <span>v1.0</span>
+
         </footer>
 
     </main>
