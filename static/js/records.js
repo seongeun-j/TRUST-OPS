@@ -1,3 +1,12 @@
+// =========================
+// RECORD VIEW STATE
+// =========================
+
+let allRecords = [];
+let selectedRecordId = null;
+let latestRecordId = null;
+let currentRecordJSON = "";
+
 async function getJSON(url) {
 
     const response = await fetch(url, {
@@ -70,7 +79,7 @@ function showTableMessage(message) {
     const cell = createCell(message);
 
     cell.colSpan = 7;
-    cell.className = "text-muted";
+    cell.className = "records-empty-cell";
 
     row.appendChild(cell);
     tbody.appendChild(row);
@@ -82,12 +91,96 @@ function showTableMessage(message) {
 // RECORD DETAIL
 // =========================
 
+function resetRecordJSON() {
+
+    currentRecordJSON = "";
+
+    setText(
+        "record-json",
+        "기록 선택 시 JSON 데이터가 표시됩니다."
+    );
+
+    setText("selected-record-badge", "RECORD");
+    setText("record-json-message", "");
+
+    document.getElementById("copy-record-json").disabled = true;
+}
+
+
+function renderHighlightedJSON(value) {
+
+    const container = document.getElementById("record-json");
+
+    currentRecordJSON = JSON.stringify(value, null, 2);
+
+    container.replaceChildren();
+
+    const pattern =
+        /"(?:\\.|[^"\\])*"\s*:|"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b/g;
+
+    let lastIndex = 0;
+
+    for (const match of currentRecordJSON.matchAll(pattern)) {
+
+        container.appendChild(
+            document.createTextNode(
+                currentRecordJSON.slice(lastIndex, match.index)
+            )
+        );
+
+        const token = document.createElement("span");
+        const text = match[0];
+
+        if (text.startsWith('"')) {
+
+            token.className = text.trimEnd().endsWith(":")
+                ? "json-key"
+                : "json-string";
+
+        } else if (text === "null") {
+
+            token.className = "json-null";
+
+        } else if (text === "true" || text === "false") {
+
+            token.className = "json-boolean";
+
+        } else {
+
+            token.className = "json-number";
+
+        }
+
+        token.textContent = text;
+
+        container.appendChild(token);
+
+        lastIndex = match.index + text.length;
+    }
+
+    container.appendChild(
+        document.createTextNode(
+            currentRecordJSON.slice(lastIndex)
+        )
+    );
+
+    document.getElementById("copy-record-json").disabled = false;
+
+    setText("record-json-message", "");
+}
+
+
 function showRecordDetail(record) {
 
     const container = document.getElementById("record-detail");
 
     container.replaceChildren();
-    container.className = "detail-list";
+    container.className = "record-information-grid";
+
+    setText(
+        "selected-record-badge",
+        `#${record.reading_id} · ${record.record_date}`
+    );
 
     const fields = [
         ["Reading ID", record.reading_id],
@@ -95,27 +188,64 @@ function showRecordDetail(record) {
         ["Record Date", record.record_date],
         ["Value", formatValue(record)],
         ["Source Name", record.source_name],
+        ["Timezone", record.record_timezone],
         ["Source URL", record.source_url],
         ["Source Updated At", formatKST(record.source_time)],
         ["First Fetched At", formatKST(record.first_fetched_at)],
-        ["Last Fetched At", formatKST(record.fetched_at)],
-        ["Timezone", record.record_timezone]
+        ["Last Fetched At", formatKST(record.fetched_at)]
     ];
 
     fields.forEach(([label, value]) => {
 
-        const row = document.createElement("div");
-        row.className = "detail-row";
+        const item = document.createElement("div");
+        item.className = "record-information-item";
 
         const name = document.createElement("span");
-        name.className = "text-muted";
+        name.className = "record-information-label";
         name.textContent = label;
 
-        const content = document.createElement("span");
-        content.textContent = value ?? "--";
+        const content = document.createElement("div");
+        content.className = "record-information-value";
 
-        row.append(name, content);
-        container.appendChild(row);
+        if (label === "Source URL") {
+
+            item.classList.add("record-information-wide");
+
+            try {
+
+                const url = new URL(value);
+
+                if (url.protocol !== "https:") {
+                    throw new Error("Unsupported URL");
+                }
+
+                const link = document.createElement("a");
+
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = value;
+
+                content.appendChild(link);
+
+            } catch {
+
+                content.textContent = value ?? "--";
+
+            }
+
+        } else {
+
+            content.textContent = value ?? "--";
+
+        }
+
+        if (label === "Value") {
+            content.classList.add("record-highlight-value");
+        }
+
+        item.append(name, content);
+        container.appendChild(item);
 
     });
 
@@ -131,11 +261,7 @@ function showRecordDetail(record) {
         record_date: record.record_date
     };
 
-    setText(
-        "record-json",
-        JSON.stringify(normalized, null, 2)
-    );
-
+    renderHighlightedJSON(normalized);
 }
 
 
@@ -149,9 +275,19 @@ function renderRecords(records) {
 
     tbody.replaceChildren();
 
+    setText(
+        "record-count",
+        `${records.length} / ${allRecords.length} Records`
+    );
+
     if (records.length === 0) {
 
-        showTableMessage("저장된 데이터가 없습니다.");
+        showTableMessage(
+            allRecords.length === 0
+                ? "저장된 데이터가 없습니다."
+                : "검색 조건에 해당하는 기록이 없습니다."
+        );
+
         return;
 
     }
@@ -160,32 +296,151 @@ function renderRecords(records) {
 
         const row = document.createElement("tr");
 
-        row.appendChild(createCell(record.reading_id));
-        row.appendChild(createCell(record.record_date));
-        row.appendChild(createCell(record.normalized_value));
-        row.appendChild(createCell(record.unit));
-        row.appendChild(createCell(record.source_name));
-        row.appendChild(createCell(formatKST(record.fetched_at)));
+        const isSelected =
+            record.reading_id === selectedRecordId;
 
+        const isLatest =
+            record.reading_id === latestRecordId;
+
+        if (isSelected) {
+            row.classList.add("record-selected");
+        }
+
+        // ID
+        const idCell = createCell(record.reading_id);
+        idCell.className = "record-id-cell";
+
+        row.appendChild(idCell);
+
+        // Record Date
+        const dateCell = document.createElement("td");
+
+        const dateGroup = document.createElement("div");
+        dateGroup.className = "record-date-group";
+
+        const dateText = document.createElement("span");
+        dateText.textContent = record.record_date;
+
+        dateGroup.appendChild(dateText);
+
+        if (isLatest) {
+
+            const latestBadge = document.createElement("span");
+
+            latestBadge.className = "record-latest-badge";
+            latestBadge.textContent = "LATEST";
+
+            dateGroup.appendChild(latestBadge);
+
+        }
+
+        dateCell.appendChild(dateGroup);
+        row.appendChild(dateCell);
+
+        // Value
+        const valueCell = createCell(
+            record.normalized_value.toLocaleString("ko-KR")
+        );
+
+        valueCell.className = "record-value-cell";
+
+        row.appendChild(valueCell);
+
+        // Unit
+        row.appendChild(createCell(record.unit));
+
+        // Source
+        const sourceCell = createCell(record.source_name);
+        sourceCell.className = "record-source-cell";
+
+        row.appendChild(sourceCell);
+
+        // Fetched At
+        row.appendChild(
+            createCell(formatKST(record.fetched_at))
+        );
+
+        // Detail Button
         const actionCell = document.createElement("td");
         const button = document.createElement("button");
 
         button.type = "button";
-        button.className = "button";
-        button.textContent = "View";
+        button.className = isSelected
+            ? "button record-view-button is-selected"
+            : "button record-view-button";
+
+        button.textContent = isSelected
+            ? "Selected"
+            : "View";
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
 
         button.addEventListener("click", () => {
+
+            selectedRecordId = record.reading_id;
+
             showRecordDetail(record);
+
+            applyRecordFilters();
+
         });
 
         actionCell.appendChild(button);
         row.appendChild(actionCell);
+
         tbody.appendChild(row);
 
     });
 
 }
 
+// =========================
+// RECORD SEARCH & SORT
+// =========================
+
+function applyRecordFilters() {
+
+    const keyword = document
+        .getElementById("record-search")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const sortOrder = document
+        .getElementById("record-sort")
+        .value;
+
+    const filtered = allRecords.filter(record => {
+
+        const searchableText = [
+            record.reading_id,
+            record.record_date,
+            record.normalized_value,
+            record.normalized_value.toLocaleString("ko-KR"),
+            record.unit,
+            record.source_name,
+            record.signal_id,
+            formatKST(record.fetched_at)
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(keyword);
+
+    });
+
+    filtered.sort((a, b) => {
+
+        return sortOrder === "asc"
+            ? a.record_date.localeCompare(b.record_date)
+            : b.record_date.localeCompare(a.record_date);
+
+    });
+
+    renderRecords(filtered);
+
+}
 
 // =========================
 // LOAD RECORDS
@@ -203,7 +458,7 @@ async function loadRecords() {
     detail.className = "empty-state";
     detail.textContent = "저장 기록을 선택해 주세요.";
 
-    setText("record-json", "기록 선택 시 JSON 데이터가 표시됩니다.");
+    resetRecordJSON();
 
     try {
 
@@ -262,13 +517,22 @@ async function loadRecords() {
 
         }
 
-        renderRecords(records);
+        allRecords = records;
+
+        latestRecordId = records[0]?.reading_id ?? null;
+
+        selectedRecordId = latestRecordId;
 
         if (records.length > 0) {
             showRecordDetail(records[0]);
         }
 
+        applyRecordFilters();
+
     } catch (error) {
+        allRecords = [];
+        selectedRecordId = null;
+        latestRecordId = null;
 
         setText("total-records", "--");
         setText("latest-value", "--");
@@ -294,5 +558,58 @@ async function loadRecords() {
 
 document.getElementById("refresh-records")
     .addEventListener("click", loadRecords);
+
+document.getElementById("record-search")
+    .addEventListener("input", applyRecordFilters);
+
+document.getElementById("record-sort")
+    .addEventListener("change", applyRecordFilters);
+
+document.getElementById("copy-record-json")
+    .addEventListener("click", async () => {
+
+        if (!currentRecordJSON) return;
+
+        try {
+
+            await navigator.clipboard.writeText(
+                currentRecordJSON
+            );
+
+            setText(
+                "record-json-message",
+                "JSON 데이터가 복사되었습니다."
+            );
+
+        } catch {
+
+            setText(
+                "record-json-message",
+                "복사할 수 없습니다. JSON을 직접 선택해 복사해 주세요."
+            );
+
+        }
+
+    });
+
+
+document.getElementById("toggle-record-json")
+    .addEventListener("click", () => {
+
+        const json = document.getElementById("record-json");
+        const button = document.getElementById("toggle-record-json");
+
+        json.hidden = !json.hidden;
+
+        button.textContent = json.hidden
+            ? "Expand"
+            : "Collapse";
+
+        button.setAttribute(
+            "aria-expanded",
+            String(!json.hidden)
+        );
+
+    });
 
 loadRecords();

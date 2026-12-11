@@ -2760,3 +2760,414 @@ h1, h2, h3, p {
     }
 
 }
+
+/* ========================================
+   HISTORY - STORED RECORDS
+======================================== */
+
+.records-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 20px 0 16px;
+}
+
+/* Search */
+
+.records-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    max-width: 340px;
+    padding: 0 13px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.records-search svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--muted);
+}
+
+.records-search input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+}
+
+.records-search input::placeholder {
+    color: var(--muted);
+}
+
+.records-search:focus-within {
+    border-color: var(--primary);
+}
+
+/* Sort */
+
+.records-sort {
+    min-height: 42px;
+    padding: 0 14px;
+
+    background: var(--background);
+    color: inherit;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.records-sort:focus {
+    outline: 1px solid var(--primary);
+}
+
+/* Table */
+
+.records-table-wrapper {
+    overflow-x: auto;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.records-table {
+    min-width: 760px;
+    width: 100%;
+}
+
+.records-table th {
+    padding: 15px 16px;
+    white-space: nowrap;
+}
+
+.records-table td {
+    padding: 17px 16px;
+    white-space: nowrap;
+}
+
+.records-table tbody tr {
+    transition: background 180ms ease;
+}
+
+.records-table tbody tr:hover {
+    background: var(--primary-soft);
+}
+
+.records-table tbody tr.record-selected {
+    background: var(--primary-soft);
+}
+
+/* Record Values */
+
+.record-id-cell {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.record-value-cell {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.record-source-cell {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.record-date-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.record-latest-badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 7px;
+    border-radius: 6px;
+
+    background: var(--primary-soft);
+    color: var(--primary);
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* Detail Button */
+
+.record-view-button {
+    min-width: 82px;
+    padding: 8px 12px;
+
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.record-view-button.is-selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Empty State */
+
+.records-table .records-empty-cell {
+    height: 100px;
+    text-align: center;
+    color: var(--muted);
+    white-space: normal;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .records-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .records-search {
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    .records-sort {
+        width: 100%;
+    }
+
+    .records-table th,
+    .records-table td {
+        padding: 12px;
+    }
+
+}
+/* =========================================
+   HISTORY - RECORD DETAIL & JSON VIEWER
+========================================= */
+
+.record-detail-grid {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: stretch;
+}
+
+.record-detail-card,
+.record-json-card {
+    min-width: 0;
+}
+
+.record-information-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.record-information-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+
+    min-width: 0;
+    min-height: 78px;
+    padding: 15px;
+
+    background: var(--background, var(--primary-soft));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.record-information-wide {
+    grid-column: 1 / -1;
+}
+
+.record-information-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.record-information-value {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.record-information-value a {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.record-information-value a:hover {
+    text-decoration: underline;
+}
+
+.record-highlight-value {
+    color: var(--primary);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* JSON TOOLBAR */
+
+.record-json-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 20px;
+    padding: 12px;
+
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+}
+
+.json-file-label {
+    color: var(--primary);
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.record-json-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.json-action-button {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 7px;
+}
+
+.record-json-card .json-view {
+    margin: 0;
+    padding: 18px;
+
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.9;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.record-json-card .json-view[hidden] {
+    display: none;
+}
+
+.record-json-message {
+    min-height: 20px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* JSON SYNTAX COLORS */
+
+.json-key {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.json-string {
+    color: #087f5b;
+}
+
+.json-number {
+    color: #a16207;
+    font-weight: 600;
+}
+
+.json-null,
+.json-boolean {
+    color: #7c3aed;
+}
+
+[data-theme="dark"] .json-string {
+    color: #6ee7b7;
+}
+
+[data-theme="dark"] .json-number {
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .json-null,
+[data-theme="dark"] .json-boolean {
+    color: #c4b5fd;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+    .record-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .record-information-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .record-information-item {
+        min-height: 68px;
+        padding: 12px;
+    }
+
+    .record-json-toolbar {
+        align-items: flex-start;
+    }
+
+    .record-json-card .json-view {
+        padding: 12px;
+        font-size: 11px;
+    }
+
+    .record-detail-card .panel-heading {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+}
