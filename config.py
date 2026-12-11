@@ -30,21 +30,33 @@ class Config:
     LIVE_DB_PATH = INSTANCE_DIR / "live.db"
     LAB_DIR = INSTANCE_DIR / "labs"
 
+    # Cloud Database
+    DB_BACKEND = os.getenv("DB_BACKEND", "sqlite").strip().lower()
+
+    TURSO_DATABASE_URL = os.getenv("TURSO_DATABASE_URL")
+    TURSO_AUTH_TOKEN = os.getenv("TURSO_AUTH_TOKEN")
+
+    TURSO_CONNECT_TIMEOUT = 5.0
+    TURSO_READ_TIMEOUT = 15.0
+
     # External API
     SIGNAL_ID = "cisa-kev"
     SOURCE_NAME = "CISA KEV"
     SOURCE_UNIT = "건"
+
     CISA_KEV_URL = (
         "https://www.cisa.gov/sites/default/files/feeds/"
         "known_exploited_vulnerabilities.json"
     )
-    # API 요청 설정 (신규 추가)
+
+    # API 요청 설정
     API_CONNECT_TIMEOUT = 3.0
     API_READ_TIMEOUT = 10.0
-    
+
     # Timezone
     RECORD_TIMEZONE = "Asia/Seoul"
-    
+
+    # Security
     SECRET_KEY = os.getenv("SECRET_KEY")
 
     SESSION_COOKIE_HTTPONLY = True
