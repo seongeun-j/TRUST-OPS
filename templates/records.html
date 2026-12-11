@@ -24,48 +24,180 @@
 
 <section class="card-grid">
 
-    <article class="card">
+    <!-- TOTAL RECORDS -->
+    <article class="card kpi-card">
+
+        <div class="kpi-top">
+            <span class="kpi-label">DATA STORAGE</span>
+
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     width="24" height="24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                    <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>
+                    <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Total Records</div>
+
         <div id="total-records" class="card-value">--</div>
-        <div class="card-description">날짜별 저장 기록 수</div>
+
+        <div class="card-description">
+            날짜별 저장 기록 수
+        </div>
+
     </article>
 
-    <article class="card">
+
+    <!-- LATEST VALUE -->
+    <article class="card kpi-card">
+
+        <div class="kpi-top">
+            <span class="kpi-label">LATEST READING</span>
+
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     width="24" height="24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="4" y="3" width="16" height="18" rx="3"/>
+                    <path d="M8 8h8"/>
+                    <path d="M8 12h8"/>
+                    <path d="m8 16 2 2 5-5"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Latest Value</div>
+
         <div id="latest-value" class="card-value">--</div>
-        <div class="card-description">최근 저장값</div>
+
+        <div class="card-description">
+            최근 저장값
+        </div>
+
     </article>
 
-    <article class="card">
+
+    <!-- PREVIOUS VALUE -->
+    <article class="card kpi-card">
+
+        <div class="kpi-top">
+            <span class="kpi-label">PREVIOUS READING</span>
+
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     width="24" height="24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Previous Value</div>
+
         <div id="previous-value" class="card-value">--</div>
-        <div class="card-description">이전 기록 날짜의 저장값</div>
+
+        <div class="card-description">
+            이전 기록 날짜의 저장값
+        </div>
+
     </article>
 
-    <article class="card">
+
+    <!-- DATA CHANGE -->
+    <article class="card kpi-card">
+
+        <div class="kpi-top">
+            <span class="kpi-label">DATA COMPARISON</span>
+
+            <div class="kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     width="24" height="24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <path d="m6 15 5-5 4 4 6-7"/>
+                    <path d="M16 7h5v5"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Data Change</div>
+
         <div id="record-delta" class="card-value">--</div>
+
         <div id="delta-description" class="card-description">
             이전 기록 대비 변화량
         </div>
+
     </article>
 
 </section>
 
-<section class="card section-gap">
+<!-- STORED RECORDS -->
+<section class="card section-gap records-card">
 
     <div class="panel-heading">
         <h2 class="panel-title">Stored Records</h2>
-        <span id="record-count" class="badge text-muted">--</span>
+        <span id="record-count" class="chart-tag">--</span>
     </div>
 
     <p class="card-description">
         Asia/Seoul 기준 날짜별로 하나의 기록을 저장합니다.
     </p>
 
-    <div class="table-wrapper">
+    <!-- SEARCH & SORT -->
+    <div class="records-toolbar">
 
-        <table class="data-table">
+        <div class="records-search">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 4 4"></path>
+            </svg>
+
+            <input type="search"
+                   id="record-search"
+                   aria-label="저장 기록 검색"
+                   placeholder="날짜, 수집값, 출처 검색">
+
+        </div>
+
+        <select id="record-sort"
+                class="records-sort"
+                aria-label="저장 기록 정렬">
+
+            <option value="desc">최신순</option>
+            <option value="asc">오래된순</option>
+
+        </select>
+
+    </div>
+
+    <!-- RECORD TABLE -->
+    <div class="table-wrapper records-table-wrapper">
+
+        <table class="data-table records-table">
 
             <thead>
                 <tr>
@@ -91,11 +223,20 @@
 
 </section>
 
-<section class="panel-grid">
+<section class="panel-grid section-gap record-detail-grid">
 
-    <article class="card">
+    <article class="card record-detail-card">
 
-        <h2 class="panel-title">Record Detail</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Record Detail</h2>
+            <span id="selected-record-badge" class="chart-tag">
+                RECORD
+            </span>
+        </div>
+
+        <p class="card-description">
+            선택한 데이터의 출처 및 저장 정보
+        </p>
 
         <div id="record-detail" class="empty-state">
             저장 기록을 선택해 주세요.
@@ -103,11 +244,49 @@
 
     </article>
 
-    <article class="card">
+    <article class="card record-json-card">
 
-        <h2 class="panel-title">Normalized Data</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Normalized Data</h2>
+            <span class="chart-tag">JSON</span>
+        </div>
+
+        <p class="card-description">
+            정규화된 데이터의 실제 저장 필드
+        </p>
+
+        <div class="record-json-toolbar">
+
+            <span class="json-file-label">
+                normalized-reading.json
+            </span>
+
+            <div class="record-json-actions">
+
+                <button id="copy-record-json"
+                        class="button json-action-button"
+                        type="button"
+                        disabled>
+                    Copy
+                </button>
+
+                <button id="toggle-record-json"
+                        class="button json-action-button"
+                        type="button"
+                        aria-controls="record-json"
+                        aria-expanded="true">
+                    Collapse
+                </button>
+
+            </div>
+
+        </div>
 
         <pre id="record-json" class="json-view">기록 선택 시 JSON 데이터가 표시됩니다.</pre>
+
+        <div id="record-json-message"
+             class="record-json-message"
+             role="status"></div>
 
     </article>
 

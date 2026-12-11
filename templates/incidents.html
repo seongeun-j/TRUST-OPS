@@ -22,39 +22,174 @@
 
 </section>
 
-<section class="card-grid">
+<section class="card-grid incident-kpi-grid">
 
-    <article class="card">
+    <!-- TOTAL INCIDENTS -->
+    <article class="card incident-kpi">
+
+        <div class="incident-kpi-top">
+            <span class="incident-kpi-label">
+                INCIDENT OVERVIEW
+            </span>
+
+            <div class="incident-kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <rect x="5" y="3" width="14" height="18" rx="3"/>
+                    <path d="M9 8h6M9 12h6M9 16h4"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Total Incidents</div>
         <div id="total-incidents" class="card-value">--</div>
         <div class="card-description">전체 장애 기록</div>
+
     </article>
 
-    <article class="card">
+    <!-- OPEN INCIDENTS -->
+    <article class="card incident-kpi">
+
+        <div class="incident-kpi-top">
+            <span class="incident-kpi-label">
+                ACTIVE INCIDENTS
+            </span>
+
+            <div class="incident-kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M12 3 3 19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1L12 3Z"/>
+                    <path d="M12 9v4"/>
+                    <circle cx="12" cy="16.5" r=".6"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Open Incidents</div>
-        <div id="open-incidents" class="card-value text-danger">--</div>
+        <div id="open-incidents" class="card-value">--</div>
         <div class="card-description">미해결 장애</div>
+
     </article>
 
-    <article class="card">
+    <!-- RESOLVED INCIDENTS -->
+    <article class="card incident-kpi">
+
+        <div class="incident-kpi-top">
+            <span class="incident-kpi-label">
+                INCIDENT RECOVERY
+            </span>
+
+            <div class="incident-kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Resolved Incidents</div>
-        <div id="resolved-incidents" class="card-value text-success">--</div>
+        <div id="resolved-incidents"
+             class="card-value text-success">--</div>
         <div class="card-description">복구 완료 장애</div>
+
     </article>
 
-    <article class="card">
+    <!-- FAILED REQUESTS -->
+    <article class="card incident-kpi">
+
+        <div class="incident-kpi-top">
+            <span class="incident-kpi-label">
+                REQUEST FAILURES
+            </span>
+
+            <div class="incident-kpi-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m9 9 6 6M15 9l-6 6"/>
+                </svg>
+            </div>
+        </div>
+
         <div class="card-title">Failed Requests</div>
         <div id="failed-requests" class="card-value">--</div>
-        <div class="card-description">최근 100건 중 실패 요청</div>
+        <div class="card-description">최근 최대 100건 중 실패 요청</div>
+
     </article>
 
 </section>
 
-<section class="card section-gap">
+<!-- INCIDENT ANALYTICS -->
+<section class="incident-analytics-grid section-gap">
+
+    <!-- SEVERITY DISTRIBUTION -->
+    <article class="card incident-analytics-card">
+
+        <div class="panel-heading">
+            <h2 class="panel-title">Severity Distribution</h2>
+            <span class="chart-tag">SEVERITY</span>
+        </div>
+
+        <p class="card-description">
+            실제 장애 기록의 심각도별 발생 분포
+        </p>
+
+        <div id="severity-chart"
+             class="incident-chart-body"
+             aria-live="polite">
+            데이터 조회 중
+        </div>
+
+    </article>
+
+    <!-- INCIDENT TYPES -->
+    <article class="card incident-analytics-card">
+
+        <div class="panel-heading">
+            <h2 class="panel-title">Incident Types</h2>
+            <span class="chart-tag">LIVE</span>
+        </div>
+
+        <p class="card-description">
+            실제 장애 기록의 원인별 발생 현황
+        </p>
+
+        <div id="incident-type-chart"
+             class="incident-chart-body"
+             aria-live="polite">
+            데이터 조회 중
+        </div>
+
+    </article>
+
+</section>
+
+<section class="card section-gap incident-history-card">
 
     <div class="panel-heading">
         <h2 class="panel-title">Incident History</h2>
-        <span id="incident-count" class="badge text-muted">--</span>
+        <span id="incident-count" class="chart-tag">--</span>
     </div>
 
     <p class="card-description">
@@ -63,7 +198,7 @@
 
     <div class="table-wrapper">
 
-        <table class="data-table">
+        <table class="data-table incident-table">
 
             <thead>
                 <tr>
@@ -90,11 +225,19 @@
 
 </section>
 
-<section class="panel-grid">
+<!-- INCIDENT ANALYSIS -->
+<section class="panel-grid incident-analysis-grid">
 
-    <article class="card">
+    <article class="card incident-analysis-card">
 
-        <h2 class="panel-title">Incident Detail</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Incident Detail</h2>
+            <span class="chart-tag">ANALYSIS</span>
+        </div>
+
+        <p class="card-description">
+            장애 발생 원인 및 복구 상태 분석
+        </p>
 
         <div id="incident-detail" class="empty-state">
             장애 기록을 선택하면 상세 정보가 표시됩니다.
@@ -102,9 +245,16 @@
 
     </article>
 
-    <article class="card">
+    <article class="card incident-analysis-card">
 
-        <h2 class="panel-title">Response History</h2>
+        <div class="panel-heading">
+            <h2 class="panel-title">Response History</h2>
+            <span class="chart-tag">TIMELINE</span>
+        </div>
+
+        <p class="card-description">
+            장애 감지부터 대응 및 복구까지의 기록
+        </p>
 
         <div id="response-history" class="empty-state">
             장애 대응 및 복구 기록이 표시됩니다.
@@ -114,22 +264,75 @@
 
 </section>
 
-<section class="card">
+<!-- SIMULATION LAB ENTRY -->
+<section class="card lab-entry-card">
 
-    <div class="panel-heading">
+    <div class="lab-entry-main">
 
-        <div>
-            <h2 class="panel-title">Simulation Environment</h2>
-            <p class="card-description">
-                실제 운영 데이터에 영향을 주지 않고 장애 상황을 재현할 수 있습니다.
-            </p>
+        <div class="lab-entry-icon">
+
+            <svg width="28" height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M9 3h6"/>
+                <path d="M10 3v7l-6 9a1.3 1.3 0 0 0 1.1 2h13.8a1.3 1.3 0 0 0 1.1-2l-6-9V3"/>
+                <path d="M7 16h10"/>
+                <circle cx="10" cy="18" r=".5"/>
+                <circle cx="14" cy="14" r=".5"/>
+
+            </svg>
+
         </div>
 
-        <a href="/simulation" class="button">
-            Open Simulation LAB
-        </a>
+        <div class="lab-entry-content">
+
+            <span class="chart-tag">ISOLATED LAB</span>
+
+            <h2 class="panel-title">
+                Simulation Environment
+            </h2>
+
+            <p class="card-description">
+                실제 운영 데이터에 영향을 주지 않고
+                장애 발생 및 복구 과정을 실험할 수 있습니다.
+            </p>
+
+            <div class="lab-entry-safety">
+
+                <span class="lab-safety-dot"></span>
+
+                LIVE 데이터와 분리된 실험 환경
+
+            </div>
+
+        </div>
 
     </div>
+
+    <a href="/simulation"
+       class="button button-primary lab-entry-button">
+
+        Open Simulation LAB
+
+        <svg width="18" height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+
+        </svg>
+
+    </a>
 
 </section>
 

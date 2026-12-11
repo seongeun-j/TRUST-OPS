@@ -132,7 +132,8 @@ refreshButton.addEventListener("click", async () => {
             loadOverview(),
             loadDataDetails(),
             loadSystemHealth(),
-            loadOperationalEvents()
+            loadOperationalEvents(),
+            loadPerformanceCharts()
         ]);
 
         if (result.error_code === "db_error") {
@@ -258,21 +259,27 @@ function renderDelta(comparison) {
 // =========================
 
 function renderTrend(readings) {
-
     const container = document.getElementById("trend-chart");
 
     container.replaceChildren();
 
     const records = readings
-        .filter(row => Number.isFinite(row.normalized_value))
-        .sort((a, b) => a.record_date.localeCompare(b.record_date))
+        .filter(row =>
+            Number.isFinite(row.normalized_value) &&
+            Number.isFinite(Date.parse(row.record_date))
+        )
+        .sort((a, b) =>
+            a.record_date.localeCompare(b.record_date)
+        )
         .slice(-14);
 
     if (records.length === 0) {
-
         container.textContent = "저장된 데이터가 없습니다.";
 
-        setText("trend-description", "수집 후 그래프가 표시됩니다.");
+        setText(
+            "trend-description",
+            "수집 후 그래프가 표시됩니다."
+        );
 
         return;
     }
@@ -280,42 +287,76 @@ function renderTrend(readings) {
     setText(
         "trend-description",
         records.length === 1
-            ? "저장 기록 1일 · 다음 날짜부터 변화량 비교 가능"
-            : `최근 ${records.length}개 날짜의 저장 기록`
+            ? "저장 기록 1일 · 비교 데이터 수집 대기 중"
+            : `최근 ${records.length}개 수집 날짜 · KST 기준`
     );
 
     const ns = "http://www.w3.org/2000/svg";
 
     const width = 720;
-    const height = 240;
+    const height = 260;
 
     const left = 65;
-    const right = 25;
-    const top = 25;
+    const right = 42;
+    const top = 35;
     const bottom = 40;
 
     const plotWidth = width - left - right;
     const plotHeight = height - top - bottom;
 
-    const values = records.map(row => row.normalized_value);
+    const values = records.map(
+        row => row.normalized_value
+    );
 
     const minimum = Math.min(...values);
     const maximum = Math.max(...values);
 
-    const padding = Math.max(1, (maximum - minimum) * 0.15);
+    // 정수 단위 Y축 계산
+    const rawStep = Math.max(
+        1,
+        (maximum - minimum) / 4
+    );
 
-    const min = minimum - padding;
-    const max = maximum + padding;
+    const magnitude =
+        Math.pow(10, Math.floor(Math.log10(rawStep)));
+
+    const step =
+        ([1, 2, 5, 10].find(
+            n => n * magnitude >= rawStep
+        ) || 10) * magnitude;
+
+    const min = Math.max(
+        0,
+        Math.floor((minimum - step) / step) * step
+    );
+
+    const max =
+        Math.ceil((maximum + step) / step) * step;
 
     const svg = document.createElementNS(ns, "svg");
 
-    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute(
+        "viewBox",
+        `0 0 ${width} ${height}`
+    );
+
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "날짜별 취약점 수 변화 그래프");
 
-    function addElement(tag, attributes, text) {
+    svg.setAttribute(
+        "aria-label",
+        "실제 수집 날짜별 CISA KEV 취약점 수"
+    );
 
-        const element = document.createElementNS(ns, tag);
+    svg.classList.add("trend-svg");
+
+    function addElement(
+        tag,
+        attributes = {},
+        text,
+        parent = svg
+    ) {
+        const element =
+            document.createElementNS(ns, tag);
 
         for (const [key, value] of Object.entries(attributes)) {
             element.setAttribute(key, value);
@@ -325,83 +366,193 @@ function renderTrend(readings) {
             element.textContent = text;
         }
 
-        svg.appendChild(element);
+        parent.appendChild(element);
 
         return element;
     }
 
-    // 가로 기준선 및 Y축
-    for (let i = 0; i <= 4; i++) {
+    function getY(value) {
+        return top + plotHeight *
+            (max - value) / (max - min);
+    }
 
-        const y = top + plotHeight * i / 4;
-        const value = max - (max - min) * i / 4;
+    // 영역 그래프 그라데이션
+    const defs = addElement("defs");
+
+    const gradient = addElement(
+        "linearGradient",
+        {
+            id: "trend-area-gradient",
+            x1: "0%",
+            y1: "0%",
+            x2: "0%",
+            y2: "100%"
+        },
+        undefined,
+        defs
+    );
+
+    addElement(
+        "stop",
+        {
+            offset: "0%",
+            "stop-color": "var(--chart-primary)",
+            "stop-opacity": "0.24"
+        },
+        undefined,
+        gradient
+    );
+
+    addElement(
+        "stop",
+        {
+            offset: "100%",
+            "stop-color": "var(--chart-primary)",
+            "stop-opacity": "0.02"
+        },
+        undefined,
+        gradient
+    );
+
+    // 정수 Y축 및 가로 기준선
+    for (let value = min; value <= max; value += step) {
+        const y = getY(value);
 
         addElement("line", {
             x1: left,
             y1: y,
             x2: width - right,
             y2: y,
-            stroke: "var(--border)"
+            stroke: "var(--chart-grid)",
+            "stroke-dasharray": "4 4"
         });
 
         addElement("text", {
-            x: left - 10,
+            x: left - 12,
             y: y + 4,
             fill: "var(--muted)",
             "font-size": 11,
             "text-anchor": "end"
-        }, Number(value.toFixed(1)).toLocaleString("ko-KR"));
-
+        }, value.toLocaleString("ko-KR"));
     }
 
-    const points = records.map((row, index) => {
+    // 실제 날짜 간격을 기준으로 X축 위치 계산
+    const firstTime = Date.parse(
+        records[0].record_date
+    );
 
-        const x = records.length === 1
+    const lastTime = Date.parse(
+        records[records.length - 1].record_date
+    );
+
+    const points = records.map(row => {
+        const time = Date.parse(row.record_date);
+
+        const x = firstTime === lastTime
             ? left + plotWidth / 2
-            : left + plotWidth * index / (records.length - 1);
+            : left + plotWidth *
+                (time - firstTime) /
+                (lastTime - firstTime);
 
-        const y = top + plotHeight *
-            (max - row.normalized_value) / (max - min);
-
-        return { x, y, row };
-
+        return {
+            x,
+            y: getY(row.normalized_value),
+            row
+        };
     });
 
-    // 실제 기록이 2개 이상일 때만 연결선 표시
+    // 실제 데이터가 2건 이상일 때만 영역과 연결선 표시
     if (points.length > 1) {
+        const first = points[0];
+        const last = points[points.length - 1];
 
-        addElement("polyline", {
-            points: points.map(p => `${p.x},${p.y}`).join(" "),
+        const linePath = points
+            .map((point, index) =>
+                `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+            )
+            .join(" ");
+
+        const baseline = top + plotHeight;
+
+        const areaPath = `
+            ${linePath}
+            L ${last.x} ${baseline}
+            L ${first.x} ${baseline}
+            Z
+        `;
+
+        addElement("path", {
+            d: areaPath,
+            fill: "url(#trend-area-gradient)"
+        });
+
+        addElement("path", {
+            d: linePath,
             fill: "none",
-            stroke: "var(--primary)",
-            "stroke-width": 2.5,
+            stroke: "var(--chart-primary)",
+            "stroke-width": 3,
+            "stroke-linecap": "round",
             "stroke-linejoin": "round"
         });
-
     }
 
+    // 데이터 포인트
     points.forEach(({ x, y, row }, index) => {
-
-        const circle = addElement("circle", {
-            cx: x,
-            cy: y,
-            r: 4.5,
-            fill: "var(--primary)"
+        const group = addElement("g", {
+            class: "trend-point",
+            tabindex: "0",
+            "aria-label":
+                `${row.record_date}: ${row.normalized_value} ${row.unit}`
         });
 
-        const title = document.createElementNS(ns, "title");
+        addElement(
+            "title",
+            {},
+            `${row.record_date} · ${
+                row.normalized_value.toLocaleString("ko-KR")
+            } ${row.unit}`,
+            group
+        );
 
-        title.textContent =
-            `${row.record_date}: ${row.normalized_value} ${row.unit}`;
+        addElement("circle", {
+            cx: x,
+            cy: y,
+            r: 10,
+            fill: "var(--chart-primary)",
+            opacity: 0.12,
+            class: "trend-point-halo"
+        }, undefined, group);
 
-        circle.appendChild(title);
+        addElement("circle", {
+            cx: x,
+            cy: y,
+            r: 5,
+            fill: "var(--card)",
+            stroke: "var(--chart-primary)",
+            "stroke-width": 2.5
+        }, undefined, group);
 
+        // 데이터가 적으면 모든 수치 표시
+        if (
+            points.length <= 5 ||
+            index === points.length - 1
+        ) {
+            addElement("text", {
+                x,
+                y: y - 16,
+                fill: "var(--chart-primary)",
+                "font-size": 13,
+                "font-weight": 700,
+                "text-anchor": "middle"
+            }, row.normalized_value.toLocaleString("ko-KR"));
+        }
+
+        // 데이터가 많을 때 날짜 라벨 겹침 방지
         if (
             points.length <= 7 ||
             index % 2 === 0 ||
             index === points.length - 1
         ) {
-
             addElement("text", {
                 x,
                 y: height - 12,
@@ -409,27 +560,10 @@ function renderTrend(readings) {
                 "font-size": 11,
                 "text-anchor": "middle"
             }, row.record_date.slice(5));
-
         }
-
-        if (points.length === 1 || index === points.length - 1) {
-
-            addElement("text", {
-                x,
-                y: y - 13,
-                fill: "var(--primary)",
-                "font-size": 13,
-                "font-weight": 700,
-                "text-anchor": index === points.length - 1
-                    && points.length > 1 ? "end" : "middle"
-            }, row.normalized_value.toLocaleString("ko-KR"));
-
-        }
-
     });
 
     container.appendChild(svg);
-
 }
 
 
@@ -592,6 +726,28 @@ function createCell(value, className = "") {
 
 }
 
+function createEventResultCell(result) {
+    const cell = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className = "event-result-badge";
+
+    if (result === "SUCCESS") {
+        badge.classList.add("event-success");
+
+    } else if (result === "FAILURE") {
+        badge.classList.add("event-failure");
+
+    } else {
+        badge.classList.add("event-unknown");
+    }
+
+    badge.textContent = result ?? "--";
+
+    cell.appendChild(badge);
+
+    return cell;
+}
 
 function showEventMessage(message) {
 
@@ -638,10 +794,6 @@ async function loadOperationalEvents() {
 
             const row = document.createElement("tr");
 
-            const resultColor =
-                event.result === "SUCCESS"
-                    ? "text-success"
-                    : "text-danger";
 
             row.appendChild(
                 createCell(formatKST(event.completed_at))
@@ -652,18 +804,21 @@ async function loadOperationalEvents() {
             );
 
             row.appendChild(
-                createCell(event.result, resultColor)
-            );
-
-            row.appendChild(
-                createCell(event.http_status)
+                createEventResultCell(event.result)
             );
 
             row.appendChild(
                 createCell(
-                    event.response_ms != null
-                        ? `${event.response_ms} ms`
-                        : "--"
+                    event.http_status,
+                    "event-http-code"
+                )
+            );
+            row.appendChild(
+                createCell(
+                    Number.isFinite(event.response_ms)
+                        ? `${event.response_ms.toFixed(2)} ms`
+                        : "--",
+                    "event-latency"
                 )
             );
 
@@ -692,3 +847,288 @@ async function loadOperationalEvents() {
 
 loadSystemHealth();
 loadOperationalEvents();
+
+/* =========================
+   REQUEST PERFORMANCE
+========================= */
+
+function renderRequestDonut(metrics) {
+    const success = metrics.successful_requests;
+    const failed = metrics.failed_requests;
+    const total = metrics.total_requests;
+
+    const donut = document.getElementById("request-donut");
+
+    setText("chart-success-count", success);
+    setText("chart-failure-count", failed);
+    setText("chart-total-count", total);
+
+    if (total <= 0) {
+        setText("donut-rate", "--");
+
+        donut.style.background = "var(--border)";
+
+        donut.setAttribute(
+            "aria-label",
+            "저장된 요청 기록 없음"
+        );
+
+        return;
+    }
+
+    const rate = success / total * 100;
+    const angle = success / total * 360;
+
+    setText(
+        "donut-rate",
+        `${Number(rate.toFixed(1))}%`
+    );
+
+    donut.style.background = `
+        conic-gradient(
+            var(--chart-primary) 0deg ${angle}deg,
+            var(--danger) ${angle}deg 360deg
+        )
+    `;
+
+    donut.setAttribute("role", "img");
+
+    donut.setAttribute(
+        "aria-label",
+        `전체 ${total}건, 성공 ${success}건, 실패 ${failed}건`
+    );
+}
+
+
+function renderLatencyChart(events) {
+    const container =
+        document.getElementById("latency-chart");
+
+    container.replaceChildren();
+
+    const records = events
+        .filter(row =>
+            Number.isFinite(row.response_ms) &&
+            row.response_ms >= 0
+        )
+        .sort((a, b) =>
+            b.request_id - a.request_id
+        )
+        .slice(0, 10)
+        .reverse();
+
+    if (records.length === 0) {
+        container.textContent = "저장된 요청 기록이 없습니다.";
+
+        setText("latency-min", "--");
+        setText("latency-average", "--");
+        setText("latency-max", "--");
+
+        return;
+    }
+
+    const values = records.map(
+        row => row.response_ms
+    );
+
+    const minimum = Math.min(...values);
+    const maximum = Math.max(...values);
+
+    const average =
+        values.reduce((sum, value) => sum + value, 0)
+        / values.length;
+
+    setText(
+        "latency-min",
+        `${minimum.toFixed(2)} ms`
+    );
+
+    setText(
+        "latency-average",
+        `${average.toFixed(2)} ms`
+    );
+
+    setText(
+        "latency-max",
+        `${maximum.toFixed(2)} ms`
+    );
+
+    const ns = "http://www.w3.org/2000/svg";
+
+    const width = 640;
+    const height = 220;
+
+    const left = 48;
+    const right = 20;
+    const top = 24;
+    const bottom = 32;
+
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+
+    const axisStep = Math.max(
+        1,
+        Math.ceil(maximum / 400) * 100
+    );
+
+    const axisMax = axisStep * 4;
+
+    const svg = document.createElementNS(ns, "svg");
+
+    svg.setAttribute(
+        "viewBox",
+        `0 0 ${width} ${height}`
+    );
+
+    svg.setAttribute("role", "img");
+
+    svg.setAttribute(
+        "aria-label",
+        "최근 API 요청별 실제 응답 시간"
+    );
+
+    function addElement(
+        tag,
+        attributes,
+        text,
+        parent = svg
+    ) {
+        const element =
+            document.createElementNS(ns, tag);
+
+        for (const [key, value] of Object.entries(attributes)) {
+            element.setAttribute(key, value);
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        parent.appendChild(element);
+
+        return element;
+    }
+
+    for (let i = 0; i <= 4; i++) {
+        const y = top + plotHeight * i / 4;
+
+        const value = axisMax - axisStep * i;
+
+        addElement("line", {
+            x1: left,
+            y1: y,
+            x2: width - right,
+            y2: y,
+            stroke: "var(--chart-grid)",
+            "stroke-dasharray": "4 4"
+        });
+
+        addElement("text", {
+            x: left - 10,
+            y: y + 4,
+            fill: "var(--muted)",
+            "font-size": 11,
+            "text-anchor": "end"
+        }, value.toLocaleString("ko-KR"));
+    }
+
+    const slotWidth = plotWidth / records.length;
+
+    const barWidth = Math.min(
+        42,
+        slotWidth * 0.58
+    );
+
+    records.forEach((row, index) => {
+        const barHeight =
+            row.response_ms / axisMax * plotHeight;
+
+        const x =
+            left + slotWidth * index
+            + (slotWidth - barWidth) / 2;
+
+        const y =
+            top + plotHeight - barHeight;
+
+        const color = row.result === "SUCCESS"
+            ? "var(--chart-primary)"
+            : "var(--danger)";
+
+        const bar = addElement("rect", {
+            x,
+            y,
+            width: barWidth,
+            height: barHeight,
+            rx: Math.min(7, barHeight / 2),
+            fill: color,
+            class: "latency-bar",
+            tabindex: "0",
+            "aria-label":
+                `요청 ${row.request_id}, ${row.response_ms} ms`
+        });
+
+        addElement(
+            "title",
+            {},
+            `Request #${row.request_id} · ${row.response_ms} ms · ${row.result}`,
+            bar
+        );
+
+        if (records.length <= 6) {
+            addElement("text", {
+                x: x + barWidth / 2,
+                y: y - 9,
+                fill: "var(--text)",
+                "font-size": 11,
+                "font-weight": 600,
+                "text-anchor": "middle"
+            }, row.response_ms.toFixed(1));
+        }
+
+        addElement("text", {
+            x: x + barWidth / 2,
+            y: height - 10,
+            fill: "var(--muted)",
+            "font-size": 11,
+            "text-anchor": "middle"
+        }, `#${row.request_id}`);
+    });
+
+    container.appendChild(svg);
+}
+
+
+async function loadPerformanceCharts() {
+    try {
+        const [metrics, eventData] = await Promise.all([
+            getJSON("/api/monitor/metrics"),
+            getJSON("/api/monitor/events")
+        ]);
+
+        renderRequestDonut(metrics);
+        renderLatencyChart(eventData.events);
+
+    } catch (error) {
+        console.error("Performance charts:", error);
+
+        document.getElementById(
+            "latency-chart"
+        ).textContent = "운영 기록을 불러오지 못했습니다.";
+
+        document.getElementById(
+            "request-donut"
+        ).style.background = "var(--border)";
+
+        [
+            "donut-rate",
+            "chart-success-count",
+            "chart-failure-count",
+            "chart-total-count",
+            "latency-min",
+            "latency-average",
+            "latency-max"
+        ].forEach(id => setText(id, "--"));
+    }
+}
+
+loadPerformanceCharts();
