@@ -147,4 +147,3 @@ def get_incident_detail(incident_id):
         "response_actions": actions,
         "request_logs": request_logs,
     })
-from config import Config
