@@ -53,6 +53,32 @@ function createCell(value, color = "") {
 
 }
 
+function createIncidentBadgeCell(value, type) {
+
+    const cell = document.createElement("td");
+
+    const badge = document.createElement("span");
+
+    const colors = {
+        HIGH: "danger",
+        MEDIUM: "warning",
+        LOW: "primary",
+        OPEN: "danger",
+        RESOLVED: "success"
+    };
+
+    badge.className =
+        `incident-status-badge ${colors[value] || "neutral"}`;
+
+    badge.textContent = value ?? "--";
+
+    cell.className = `incident-${type}-cell`;
+
+    cell.appendChild(badge);
+
+    return cell;
+
+}
 
 function showTableMessage(message) {
 
@@ -75,41 +101,144 @@ function showTableMessage(message) {
 // INCIDENT DETAIL
 // =========================
 
+function getRecoveryDuration(incident) {
+
+    if (!incident.detected_at || !incident.recovered_at) {
+        return incident.status === "OPEN"
+            ? "복구 대기 중"
+            : "--";
+    }
+
+    const start = new Date(incident.detected_at).getTime();
+    const end = new Date(incident.recovered_at).getTime();
+
+    const duration = end - start;
+
+    if (!Number.isFinite(duration) || duration < 0) {
+        return "--";
+    }
+
+    if (duration < 1000) {
+        return `${duration} ms`;
+    }
+
+    const seconds = Math.floor(duration / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+
+    if (hours > 0) {
+        return `${hours}시간 ${minutes}분 ${remaining}초`;
+    }
+
+    if (minutes > 0) {
+        return `${minutes}분 ${remaining}초`;
+    }
+
+    return `${remaining}초`;
+}
+
+
 function showIncidentDetail(incident) {
 
     const container = document.getElementById("incident-detail");
 
     container.replaceChildren();
-    container.className = "detail-list";
+    container.className = "incident-detail-content";
+
+    // 장애 식별 정보
+    const header = document.createElement("div");
+    header.className = "incident-detail-header";
+
+    const identity = document.createElement("div");
+
+    const label = document.createElement("span");
+    label.className = "incident-field-label";
+    label.textContent = "INCIDENT ID";
+
+    const title = document.createElement("strong");
+    title.className = "incident-detail-id";
+    title.textContent = `#${incident.incident_id}`;
+
+    identity.append(label, title);
+
+    // 심각도 및 상태 배지
+    const badges = document.createElement("div");
+    badges.className = "incident-detail-badges";
+
+    const severity = document.createElement("span");
+
+    const severityColors = {
+        HIGH: "text-danger",
+        MEDIUM: "text-warning",
+        LOW: "text-muted"
+    };
+
+    severity.className =
+        `badge ${severityColors[incident.severity] || "text-muted"}`;
+
+    severity.textContent = incident.severity ?? "--";
+
+    const status = document.createElement("span");
+
+    const statusColors = {
+        OPEN: "text-danger",
+        RESOLVED: "text-success"
+    };
+
+    status.className =
+        `badge ${statusColors[incident.status] || "text-muted"}`;
+
+    status.textContent = incident.status ?? "--";
+
+    badges.append(severity, status);
+    header.append(identity, badges);
+
+    // 장애 상세 필드
+    const grid = document.createElement("div");
+    grid.className = "incident-detail-grid";
 
     const fields = [
-        ["Incident ID", incident.incident_id],
-        ["Signal ID", incident.signal_id],
         ["Error Code", incident.error_code],
         ["Failure Layer", incident.failure_layer],
-        ["Severity", incident.severity],
-        ["Status", incident.status],
-        ["Detected At", formatKST(incident.detected_at)],
-        ["Recovered At", formatKST(incident.recovered_at)],
-        ["Description", incident.description]
+        ["Signal ID", incident.signal_id],
+        ["Recovery Duration", getRecoveryDuration(incident)],
+        ["Detected At (KST)", formatKST(incident.detected_at)],
+        ["Recovered At (KST)", formatKST(incident.recovered_at)]
     ];
 
     fields.forEach(([label, value]) => {
 
-        const row = document.createElement("div");
-        row.className = "detail-row";
+        const field = document.createElement("div");
+        field.className = "incident-detail-field";
 
         const name = document.createElement("span");
-        name.className = "text-muted";
+        name.className = "incident-field-label";
         name.textContent = label;
 
-        const content = document.createElement("span");
+        const content = document.createElement("strong");
+        content.className = "incident-field-value";
         content.textContent = value ?? "--";
 
-        row.append(name, content);
-        container.appendChild(row);
+        field.append(name, content);
+        grid.appendChild(field);
 
     });
+
+    // 장애 설명
+    const description = document.createElement("div");
+    description.className = "incident-description-box";
+
+    const descriptionLabel = document.createElement("span");
+    descriptionLabel.className = "incident-field-label";
+    descriptionLabel.textContent = "Description";
+
+    const descriptionText = document.createElement("p");
+    descriptionText.textContent = incident.description ?? "--";
+
+    description.append(descriptionLabel, descriptionText);
+
+    container.append(header, grid, description);
 
     loadResponseHistory(incident.incident_id);
 
@@ -128,7 +257,9 @@ function renderIncidents(incidents) {
 
     if (incidents.length === 0) {
 
-        showTableMessage("감지된 LIVE 장애 기록이 없습니다.");
+        showTableMessage(
+            "현재 저장된 LIVE 장애 기록이 없습니다. 장애가 감지되면 이곳에 표시됩니다."
+        );
 
         return;
 
@@ -138,18 +269,18 @@ function renderIncidents(incidents) {
 
         const row = document.createElement("tr");
 
-        const severityColors = {
-            HIGH: "text-danger",
-            MEDIUM: "text-warning",
-            LOW: "text-primary"
-        };
-
         row.appendChild(
-            createCell(incident.incident_id)
+            createCell(
+                incident.incident_id,
+                "incident-id-cell"
+            )
         );
 
         row.appendChild(
-            createCell(incident.error_code)
+            createCell(
+                incident.error_code,
+                "incident-error-cell"
+            )
         );
 
         row.appendChild(
@@ -157,18 +288,16 @@ function renderIncidents(incidents) {
         );
 
         row.appendChild(
-            createCell(
+            createIncidentBadgeCell(
                 incident.severity,
-                severityColors[incident.severity] || ""
+                "severity"
             )
         );
 
         row.appendChild(
-            createCell(
+            createIncidentBadgeCell(
                 incident.status,
-                incident.status === "OPEN"
-                    ? "text-danger"
-                    : "text-success"
+                "status"
             )
         );
 
@@ -185,7 +314,7 @@ function renderIncidents(incidents) {
         const button = document.createElement("button");
 
         button.type = "button";
-        button.className = "button";
+        button.className = "button incident-view-button";
         button.textContent = "View";
 
         button.addEventListener("click", () => {
@@ -203,6 +332,141 @@ function renderIncidents(incidents) {
 
 }
 
+// =========================
+// INCIDENT ANALYTICS
+// =========================
+
+function renderIncidentChart(
+    containerId,
+    incidents,
+    field,
+    categories
+) {
+
+    const container = document.getElementById(containerId);
+
+    container.replaceChildren();
+
+    if (incidents.length === 0) {
+
+        const empty = document.createElement("div");
+        empty.className = "incident-chart-empty";
+
+        const icon = document.createElement("div");
+        icon.className = "incident-empty-icon";
+        icon.textContent = "✓";
+
+        const title = document.createElement("strong");
+        title.textContent = "No incidents detected";
+
+        const description = document.createElement("p");
+        description.textContent = "현재 저장된 LIVE 장애 기록이 없습니다.";
+
+        empty.append(icon, title, description);
+        container.appendChild(empty);
+
+        return;
+
+    }
+
+    const total = incidents.length;
+
+    const counts = new Map();
+
+    incidents.forEach(incident => {
+
+        const key = incident[field] ?? "UNKNOWN";
+
+        counts.set(key, (counts.get(key) || 0) + 1);
+
+    });
+
+    const chartCategories = [...categories];
+
+    const knownKeys = new Set(
+        categories.map(category => category.key)
+    );
+
+    counts.forEach((count, key) => {
+
+        if (!knownKeys.has(key)) {
+
+            chartCategories.push({
+                key,
+                label: key,
+                color: "neutral"
+            });
+
+        }
+
+    });
+
+    chartCategories.forEach(category => {
+
+        const count = counts.get(category.key) || 0;
+        const percentage = (count / total) * 100;
+
+        const row = document.createElement("div");
+        row.className = "incident-bar-row";
+
+        const heading = document.createElement("div");
+        heading.className = "incident-bar-heading";
+
+        const label = document.createElement("span");
+        label.textContent = category.label;
+
+        const value = document.createElement("strong");
+        value.textContent = `${count}건`;
+
+        heading.append(label, value);
+
+        const track = document.createElement("div");
+        track.className = "incident-bar-track";
+
+        const bar = document.createElement("div");
+        bar.className = `incident-bar-fill ${category.color}`;
+        bar.style.width = `${percentage}%`;
+
+        track.title = `${count}건 / ${total}건 (${percentage.toFixed(1)}%)`;
+
+        track.appendChild(bar);
+
+        row.append(heading, track);
+        container.appendChild(row);
+
+    });
+
+}
+
+
+function renderIncidentAnalytics(incidents) {
+
+    renderIncidentChart(
+        "severity-chart",
+        incidents,
+        "severity",
+        [
+            { key: "HIGH", label: "High", color: "high" },
+            { key: "MEDIUM", label: "Medium", color: "medium" },
+            { key: "LOW", label: "Low", color: "low" }
+        ]
+    );
+
+    renderIncidentChart(
+        "incident-type-chart",
+        incidents,
+        "error_code",
+        [
+            { key: "timeout", label: "Timeout", color: "blue" },
+            { key: "auth", label: "Authentication", color: "blue" },
+            { key: "rate_limit", label: "Rate Limit", color: "blue" },
+            { key: "offline", label: "Offline", color: "blue" },
+            { key: "schema_error", label: "Schema Error", color: "blue" },
+            { key: "db_error", label: "Database Error", color: "blue" }
+        ]
+    );
+
+}
 
 // =========================
 // LOAD INCIDENT DATA
@@ -235,7 +499,14 @@ async function loadIncidents() {
             ? "card-value text-danger"
             : "card-value text-success";
 
+        const failedElement = document.getElementById("failed-requests");
+
+        failedElement.className = metrics.failed_requests > 0
+            ? "card-value text-danger"
+            : "card-value";
+
         renderIncidents(data.incidents);
+        renderIncidentAnalytics(data.incidents);
 
         document.getElementById("incident-detail").className = "empty-state";
         setText("incident-detail", "장애 기록을 선택해 주세요.");
@@ -249,9 +520,16 @@ async function loadIncidents() {
         setText("open-incidents", "--");
         setText("resolved-incidents", "--");
         setText("failed-requests", "--");
+        document.getElementById("open-incidents").className =
+            "card-value text-muted";
+
+        document.getElementById("failed-requests").className =
+            "card-value text-muted";
         setText("incident-count", "--");
 
         showTableMessage("장애 기록 조회에 실패했습니다.");
+        setText("severity-chart", "장애 분석 데이터 조회 실패");
+        setText("incident-type-chart", "장애 분석 데이터 조회 실패");
 
         document.getElementById("incident-detail").className = "empty-state";
         setText("incident-detail", "상세 정보 조회 불가");
@@ -314,7 +592,15 @@ async function loadResponseHistory(incidentId) {
         actions.forEach(action => {
 
             const item = document.createElement("div");
-            item.className = "timeline-item";
+            const timelineStates = {
+                SUCCESS: "timeline-success",
+                FAILURE: "timeline-failure",
+                PENDING: "timeline-pending",
+                SKIPPED: "timeline-skipped"
+            };
+
+            item.className =
+                `timeline-item ${timelineStates[action.action_result] || "timeline-skipped"}`;
 
             const heading = document.createElement("div");
             heading.className = "timeline-heading";
@@ -346,7 +632,8 @@ async function loadResponseHistory(incidentId) {
             const time = document.createElement("p");
 
             time.className = "timeline-time";
-            time.textContent = formatKST(action.executed_at) + " KST";
+            time.textContent =
+                `Recorded: ${formatKST(action.executed_at)}`;
 
             item.append(heading, description, time);
             container.appendChild(item);

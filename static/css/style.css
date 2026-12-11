@@ -2098,3 +2098,665 @@ h1, h2, h3, p {
         padding: 12px;
     }
 }
+
+/* ========================================
+   INCIDENT CENTER - KPI CARDS
+======================================== */
+
+.incident-kpi {
+    min-width: 0;
+    padding: 20px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.incident-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.incident-kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    opacity: 0.75;
+}
+
+.incident-kpi-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    color: var(--primary, #3182f6);
+    background: rgba(49, 130, 246, 0.10);
+}
+
+.incident-kpi-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.incident-kpi .card-title {
+    margin-bottom: 12px;
+}
+
+.incident-kpi .card-value {
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.incident-kpi .card-description {
+    margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+
+    .incident-kpi {
+        padding: 18px;
+    }
+
+    .incident-kpi .card-value {
+        font-size: 30px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .incident-kpi .card-value {
+        font-size: 28px;
+    }
+
+}
+
+/* =========================================
+   INCIDENT ANALYTICS
+========================================= */
+
+.incident-analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.incident-analytics-card {
+    min-width: 0;
+}
+
+.incident-chart-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    min-height: 230px;
+    margin-top: 24px;
+}
+
+.incident-chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 230px;
+    text-align: center;
+}
+
+.incident-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.incident-chart-empty strong {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.incident-chart-empty p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+.incident-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.incident-bar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.incident-bar-heading strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.incident-bar-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(148, 163, 184, 0.16);
+}
+
+.incident-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 220ms ease;
+}
+
+.incident-bar-fill.high {
+    background: #ef4444;
+}
+
+.incident-bar-fill.medium {
+    background: #f59e0b;
+}
+
+.incident-bar-fill.low,
+.incident-bar-fill.blue {
+    background: #3182f6;
+}
+
+.incident-bar-fill.neutral {
+    background: #94a3b8;
+}
+
+@media (max-width: 900px) {
+
+    .incident-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .incident-bar-fill {
+        transition: none;
+    }
+
+}
+
+/* =========================================
+   INCIDENT HISTORY TABLE
+========================================= */
+
+.incident-history-card .table-wrapper {
+    margin-top: 24px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 14px;
+    overflow-x: auto;
+}
+
+.incident-table {
+    width: 100%;
+    min-width: 920px;
+    border-collapse: collapse;
+}
+
+.incident-table th {
+    padding: 16px 18px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.incident-table td {
+    padding: 18px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.incident-table tbody tr {
+    transition: background 180ms ease;
+}
+
+.incident-table tbody tr:hover {
+    background: rgba(49, 130, 246, 0.045);
+}
+
+.incident-table td[colspan] {
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.incident-id-cell {
+    font-weight: 700;
+}
+
+.incident-error-cell {
+    font-family: Consolas, monospace;
+    font-weight: 600;
+}
+
+.incident-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.incident-status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.incident-status-badge.danger {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.incident-status-badge.warning {
+    color: #b77908;
+    background: rgba(245, 158, 11, 0.13);
+}
+
+.incident-status-badge.success {
+    color: #059669;
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.incident-status-badge.primary {
+    color: #3182f6;
+    background: rgba(49, 130, 246, 0.12);
+}
+
+.incident-status-badge.neutral {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.incident-view-button {
+    padding: 8px 16px;
+    border-radius: 9px;
+    border: 1px solid rgba(49, 130, 246, 0.18);
+    background: rgba(49, 130, 246, 0.08);
+    color: #3182f6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.incident-view-button:hover {
+    background: rgba(49, 130, 246, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .incident-table tbody tr {
+        transition: none;
+    }
+}
+
+/* ========================================
+   INCIDENT ANALYSIS
+======================================== */
+
+.incident-analysis-grid {
+    align-items: stretch;
+}
+
+.incident-analysis-card {
+    min-width: 0;
+    min-height: 320px;
+}
+
+.incident-analysis-card > .card-description {
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
+
+/* Empty state */
+
+.incident-analysis-card .empty-state {
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+}
+
+#incident-detail.empty-state::before,
+#response-history.empty-state::before {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: rgba(49, 130, 246, 0.09);
+    color: var(--primary);
+    font-size: 25px;
+}
+
+#incident-detail.empty-state::before {
+    content: "\2637";
+}
+
+#response-history.empty-state::before {
+    content: "\25F7";
+}
+
+
+/* Incident detail */
+
+.incident-detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.incident-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.incident-detail-id {
+    display: block;
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+.incident-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.incident-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.incident-detail-field,
+.incident-description-box {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(128, 145, 170, 0.06);
+    min-width: 0;
+}
+
+.incident-field-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.incident-field-value {
+    display: block;
+    margin-top: 9px;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.incident-description-box p {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* Response timeline */
+
+.incident-analysis-card .response-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    padding-left: 20px;
+    border-left: 2px solid var(--border);
+}
+
+.incident-analysis-card .timeline-item {
+    position: relative;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(128, 145, 170, 0.06);
+}
+
+.incident-analysis-card .timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    left: -27px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.incident-analysis-card .timeline-success::before {
+    background: #10b981;
+}
+
+.incident-analysis-card .timeline-failure::before {
+    background: #ef4444;
+}
+
+.incident-analysis-card .timeline-pending::before {
+    background: #f59e0b;
+}
+
+.incident-analysis-card .timeline-skipped::before {
+    background: #94a3b8;
+}
+
+.incident-analysis-card .timeline-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.incident-analysis-card .timeline-item p {
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.incident-analysis-card .timeline-time {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .incident-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .incident-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .incident-analysis-card {
+        min-height: 280px;
+    }
+
+    .incident-analysis-card .empty-state {
+        min-height: 190px;
+    }
+
+}
+
+/* ========================================
+   SIMULATION LAB ENTRY
+======================================== */
+
+.lab-entry-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px;
+    border: 1px solid rgba(49, 130, 246, 0.18);
+    background-image: linear-gradient(
+        110deg,
+        rgba(49, 130, 246, 0.045),
+        transparent 70%
+    );
+}
+
+.lab-entry-main {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+.lab-entry-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    color: var(--primary);
+    background: rgba(49, 130, 246, 0.10);
+}
+
+.lab-entry-content {
+    min-width: 0;
+}
+
+.lab-entry-content .panel-title {
+    margin-top: 12px;
+    margin-bottom: 8px;
+    font-size: 19px;
+}
+
+.lab-entry-content .card-description {
+    line-height: 1.7;
+}
+
+.lab-entry-safety {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    color: var(--success);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lab-safety-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.10);
+}
+
+.lab-entry-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.lab-entry-button svg {
+    transition: transform 180ms ease;
+}
+
+.lab-entry-button:hover svg {
+    transform: translateX(3px);
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .lab-entry-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 22px;
+    }
+
+    .lab-entry-button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .lab-entry-main {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .lab-entry-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+    }
+
+    .lab-entry-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .lab-entry-content .panel-title {
+        font-size: 16px;
+    }
+
+}
