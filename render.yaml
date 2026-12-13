@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: trust-ops
+    runtime: python
+    plan: free
+
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
+
+    healthCheckPath: /health/ready
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.8"
+
+      - key: APP_ENV
+        value: production
+
+      - key: APP_DEBUG
+        value: "false"
+
+      - key: DB_BACKEND
+        value: turso
+
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: TURSO_DATABASE_URL
+        sync: false
+
+      - key: TURSO_AUTH_TOKEN
+        sync: false
