@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
 
-    buildCommand: pip install -r requirements-render.txt
+    buildCommand: pip install -r requirements-render.txt && python scripts/download_assets.py && python scripts/verify_assets.py
     startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
 
     healthCheckPath: /health/ready
@@ -30,3 +30,4 @@ services:
 
       - key: TURSO_AUTH_TOKEN
         sync: false
+
